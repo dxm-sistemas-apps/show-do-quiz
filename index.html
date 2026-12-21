@@ -25,7 +25,6 @@
       <h2 class="section-title">🔑 CÓDIGO DA SALA</h2>
       <div class="flex gap-1 items-center">
         <input id="room-code-input" class="input uppercase fw-800" type="text" maxlength="16" placeholder="EX.: QUIZ01" style="letter-spacing:0.1em;font-size:1.05rem;" />
-        <button id="btn-gen-code" type="button" class="btn btn-secondary btn-sm" title="Gerar código aleatório">🎲 GERAR</button>
       </div>
       <p class="text-dim" style="font-size:0.74rem;margin:6px 0 0;">
         Use o <strong>mesmo código de sala</strong> nos celulares, notebooks e na TV para sincronizar a partida.
@@ -82,11 +81,12 @@
     <section class="card mt-2">
       <h2 class="section-title">📋 REGRAS ATUALIZADAS</h2>
       <ul style="margin:0;padding-left:18px;font-size:0.8rem;color:var(--text-muted);line-height:1.55;">
-        <li><strong class="text-gold">60s para pensar:</strong> ao zerar, toca um aviso e o participante deve responder (não elimina por tempo).</li>
+        <li><strong class="text-gold">Leitura e VALENDO:</strong> após o apresentador sortear a pergunta, ele clica em <strong>VALENDO!</strong> para iniciar a contagem.</li>
+        <li><strong class="text-gold">60s para pensar + 15s extras:</strong> ao zerar os 60s, o participante tem mais <strong>15 segundos</strong> para responder ou usar ajudas disponíveis. Se não confirmar resposta nem ajuda ao fim dos 15s, <strong>para automaticamente</strong> e recebe o prêmio alcançado até o momento.</li>
         <li><strong class="text-gold">Pular:</strong> mantém o mesmo nível. No próximo sorteio, o jogo envia a <strong>mesma pergunta</strong> se ambos estiverem no mesmo nível, ou <strong>uma pergunta para cada nível</strong> se estiverem diferentes.</li>
         <li><strong class="text-gold">Prêmio dividido (R$ 1.000,00):</strong> os dois podem chegar a R$ 1 Milhão e ganhar até <strong>R$ 500,00 cada</strong>.</li>
         <li><strong class="text-gold">Ajuda Virtual (1m30s):</strong> pesquisa livre no Google ou em IA feita pelo próprio participante, com alarme sonoro ao encerrar 1min e 30seg.</li>
-        <li><strong class="text-gold">Painel do Participante e TV:</strong> cada jogador vê seu nível (1 a 16), ganhos e ajudas utilizadas; a TV exibe tudo para a plateia sem dar spoiler antes da revelação.</li>
+        <li><strong class="text-gold">Fotos dos participantes:</strong> cada participante escolhe sua foto (galeria ou câmera) no próprio aparelho, visível para ele, para o apresentador (nos espelhos) e na TV.</li>
       </ul>
     </section>
 
@@ -129,11 +129,6 @@
       const saved = window.QuizUtils.getQueryParam("sala") || localStorage.getItem("quiz_last_room") || window.QUIZ_CONFIG.DEFAULT_ROOM_CODE;
       codeInput.value = window.QuizUtils.sanitizeRoomCode(saved);
 
-      document.getElementById("btn-gen-code").addEventListener("click", () => {
-        const rnd = "QZ" + Math.floor(1000 + Math.random() * 9000);
-        codeInput.value = rnd;
-        localStorage.setItem("quiz_last_room", rnd);
-      });
 
       function go(page, extra = "") {
         const code = window.QuizUtils.sanitizeRoomCode(codeInput.value);

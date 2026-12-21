@@ -327,30 +327,8 @@
         </div>
         <div class="grid-2">
           <div class="field">
-            <label>FOTO DO P1 (GALERIA / CÂMERA)</label>
-            <div class="flex gap-1">
-              <button type="button" class="btn btn-primary btn-sm flex-1" id="btn-cfg-p1-gallery">🖼️</button>
-              <button type="button" class="btn btn-outline-gold btn-sm flex-1" id="btn-cfg-p1-camera">📸</button>
-            </div>
-            <input id="cfg-p1-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
-            <input id="cfg-p1-camera" type="file" accept="image/*" capture="environment" class="hidden" />
-            <button type="button" class="btn btn-secondary btn-sm mt-1" id="btn-clear-p1-photo">🗑️ REMOVER P1</button>
-          </div>
-          <div class="field">
-            <label>FOTO DO P2 (GALERIA / CÂMERA)</label>
-            <div class="flex gap-1">
-              <button type="button" class="btn btn-primary btn-sm flex-1" id="btn-cfg-p2-gallery">🖼️</button>
-              <button type="button" class="btn btn-outline-gold btn-sm flex-1" id="btn-cfg-p2-camera">📸</button>
-            </div>
-            <input id="cfg-p2-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
-            <input id="cfg-p2-camera" type="file" accept="image/*" capture="environment" class="hidden" />
-            <button type="button" class="btn btn-secondary btn-sm mt-1" id="btn-clear-p2-photo">🗑️ REMOVER P2</button>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div class="field">
             <label for="cfg-prize-pool">PRÊMIO TOTAL (DIVIDIDO P/ 2)</label>
-            <input id="cfg-prize-pool" class="input" type="number" min="2" step="10" />
+            <input id="cfg-prize-pool" class="input" type="text" inputmode="numeric" value="R$ 1.000,00" />
             <span class="text-dim" style="font-size:0.68rem;" id="cfg-prize-hint">Até R$ 500,00 por participante</span>
           </div>
           <div class="field">
@@ -368,10 +346,6 @@
             <input id="cfg-virtual-time" class="input" type="number" min="30" max="300" step="15" />
           </div>
         </div>
-        <label class="check-row" for="cfg-lock-helps">
-          <input id="cfg-lock-helps" type="checkbox" checked />
-          <span>Após encerrar os 60s de pensar, bloquear pulo/cartas/virtual (mantém Responder e Parar liberados)</span>
-        </label>
         <button type="button" id="btn-save-settings" class="btn btn-gold w-full">💾 SALVAR CONFIGURAÇÕES</button>
       </div>
 
