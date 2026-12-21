@@ -327,14 +327,24 @@
         </div>
         <div class="grid-2">
           <div class="field">
-            <label for="cfg-p1-photo">FOTO DO P1 (OPCIONAL)</label>
-            <input id="cfg-p1-photo" type="file" accept="image/*" class="input" />
-            <button type="button" class="btn btn-secondary btn-sm mt-1" id="btn-clear-p1-photo">🗑️ REMOVER FOTO P1</button>
+            <label>FOTO DO P1 (GALERIA / CÂMERA)</label>
+            <div class="flex gap-1">
+              <button type="button" class="btn btn-primary btn-sm flex-1" id="btn-cfg-p1-gallery">🖼️</button>
+              <button type="button" class="btn btn-outline-gold btn-sm flex-1" id="btn-cfg-p1-camera">📸</button>
+            </div>
+            <input id="cfg-p1-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
+            <input id="cfg-p1-camera" type="file" accept="image/*" capture="environment" class="hidden" />
+            <button type="button" class="btn btn-secondary btn-sm mt-1" id="btn-clear-p1-photo">🗑️ REMOVER P1</button>
           </div>
           <div class="field">
-            <label for="cfg-p2-photo">FOTO DO P2 (OPCIONAL)</label>
-            <input id="cfg-p2-photo" type="file" accept="image/*" class="input" />
-            <button type="button" class="btn btn-secondary btn-sm mt-1" id="btn-clear-p2-photo">🗑️ REMOVER FOTO P2</button>
+            <label>FOTO DO P2 (GALERIA / CÂMERA)</label>
+            <div class="flex gap-1">
+              <button type="button" class="btn btn-primary btn-sm flex-1" id="btn-cfg-p2-gallery">🖼️</button>
+              <button type="button" class="btn btn-outline-gold btn-sm flex-1" id="btn-cfg-p2-camera">📸</button>
+            </div>
+            <input id="cfg-p2-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
+            <input id="cfg-p2-camera" type="file" accept="image/*" capture="environment" class="hidden" />
+            <button type="button" class="btn btn-secondary btn-sm mt-1" id="btn-clear-p2-photo">🗑️ REMOVER P2</button>
           </div>
         </div>
         <div class="grid-2">

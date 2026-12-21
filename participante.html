@@ -240,8 +240,13 @@
         <input id="input-player-name" class="input" type="text" maxlength="24" placeholder="Ex.: Maria" />
       </div>
       <div class="field">
-        <label for="input-player-photo">SUA FOTO (OPCIONAL)</label>
-        <input id="input-player-photo" type="file" accept="image/*" capture="user" class="input" />
+        <label>SUA FOTO (GALERIA OU CÂMERA)</label>
+        <div class="grid-2" style="gap:6px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-pick-gallery">🖼️ GALERIA</button>
+          <button type="button" class="btn btn-outline-gold btn-sm" id="btn-pick-camera">📸 CÂMERA</button>
+        </div>
+        <input id="input-player-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
+        <input id="input-player-camera" type="file" accept="image/*" capture="user" class="hidden" />
         <button type="button" class="btn btn-secondary btn-sm mt-1" id="btn-remove-photo">🗑️ REMOVER FOTO</button>
       </div>
       <div class="modal-actions">
