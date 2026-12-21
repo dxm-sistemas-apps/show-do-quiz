@@ -1,10 +1,15 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Regras práticas para eventos/família em sala fechada por código.
-    // IMPORTANTE: Não armazene dados sensíveis aqui. Para produção aberta na internet,
-    // adicione Firebase Authentication (ex.: anônimo ou e-mail do apresentador)
-    // e restrinja gravação em /questions apenas ao UID do apresentador.
+    // Regras praticas para eventos/familia em sala fechada por codigo.
+    // NOVO NA v5: o prazo da Area de Estudo (/study/questions_pack) e validado
+    // no SERVIDOR DO GOOGLE usando request.time (nao pode ser burlado alterando
+    // o relogio do celular ou notebook!).
+    //
+    // IMPORTANTE: Nao armazene dados pessoais sensiveis aqui. Se os participantes
+    // tiverem conhecimento tecnico para inspecionar o codigo/API do navegador,
+    // adicione Firebase Authentication para restringir leitura/escrita em
+    // /rooms/{roomId}/questions apenas ao UID autenticado do apresentador.
     match /rooms/{roomId} {
       allow read, write: if roomId.size() >= 3 && roomId.size() <= 20;
 
@@ -14,6 +19,23 @@ service cloud.firestore {
 
       match /questions/{qId} {
         allow read, write: if roomId.size() >= 3 && roomId.size() <= 20;
+      }
+
+      // Metadados da Area de Estudo (prazo, ativo/bloqueado, data do jogo)
+      // Podem ser lidos mesmo apos o prazo para exibir a tela de "Estudo Encerrado".
+      match /study/meta {
+        allow read, write: if roomId.size() >= 3 && roomId.size() <= 20;
+      }
+
+      // Copia das perguntas para estudo — BLOQUEADA NO SERVIDOR apos o prazo
+      // ou quando enabled == false!
+      match /study/questions_pack {
+        allow read: if roomId.size() >= 3 && roomId.size() <= 20
+          && exists(/databases/$(database)/documents/rooms/$(roomId)/study/meta)
+          && get(/databases/$(database)/documents/rooms/$(roomId)/study/meta).data.enabled == true
+          && get(/databases/$(database)/documents/rooms/$(roomId)/study/meta).data.deadline is timestamp
+          && request.time < get(/databases/$(database)/documents/rooms/$(roomId)/study/meta).data.deadline;
+        allow write: if roomId.size() >= 3 && roomId.size() <= 20;
       }
     }
   }

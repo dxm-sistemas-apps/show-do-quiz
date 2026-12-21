@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#040b24" />
+  <title>Área de Estudo — Show do Quiz v5</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon-192.png" type="image/png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">📚</div>
+      <div style="min-width:0;">
+        <div class="topbar-title">ÁREA DE ESTUDO</div>
+        <div class="topbar-sub">SHOW DO QUIZ • <span id="st-top-mode">LOCAL</span></div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="icon-btn" id="st-btn-refresh" title="Verificar disponibilidade agora">🔄</button>
+      <a href="index.html" class="icon-btn" title="Voltar ao início">🏠</a>
+    </div>
+  </header>
+  <div id="mode-banner" class="mode-banner local">CARREGANDO...</div>
+
+  <main class="app-container">
+    <!-- Carregando -->
+    <section id="st-loading-view" class="card text-center">
+      <div style="font-size:2.4rem;margin:10px 0;">⏳</div>
+      <h2 style="margin:0;color:var(--gold);text-transform:uppercase;font-size:1.1rem;">VERIFICANDO PRAZO DE ESTUDO...</h2>
+      <p class="text-muted mt-1" style="font-size:0.84rem;">Consultando a disponibilidade no servidor.</p>
+    </section>
+
+    <!-- Bloqueado / Encerrado / Não publicado -->
+    <section id="st-locked-view" class="card study-lock-card text-center hidden">
+      <div style="font-size:3.2rem;margin:6px 0;" id="st-lock-icon">🔒</div>
+      <h2 id="st-lock-title" style="margin:0;color:#fca5a5;text-transform:uppercase;font-size:1.25rem;">ACESSO ENCERRADO</h2>
+      <p id="st-lock-desc" class="text-muted mt-2" style="font-size:0.9rem;line-height:1.5;margin-bottom:0;">
+        As perguntas não estão disponíveis para consulta neste momento.
+      </p>
+      <div id="st-lock-meta" class="card-soft mt-3 hidden" style="font-size:0.82rem;text-align:left;"></div>
+      <div id="st-lock-host-msg" class="card-soft mt-2 hidden" style="font-size:0.82rem;border-color:rgba(251,191,36,0.45);"></div>
+      <div class="flex gap-1 justify-center flex-wrap mt-3">
+        <button type="button" id="st-btn-retry" class="btn btn-secondary">🔄 VERIFICAR NOVAMENTE</button>
+        <a href="index.html" class="btn btn-gold">🏠 IR PARA O INÍCIO</a>
+      </div>
+    </section>
+
+    <!-- Aberto para Estudo -->
+    <section id="st-open-view" class="hidden">
+      <!-- Banner de prazo + contagem regressiva -->
+      <div class="card study-banner mb-2" id="st-countdown-card">
+        <div class="flex items-center justify-between flex-wrap gap-1">
+          <span class="badge badge-success" id="st-open-badge">🟢 ESTUDO LIBERADO</span>
+          <span class="text-muted fw-800" style="font-size:0.74rem;" id="st-deadline-text">ATÉ ---</span>
+        </div>
+        <div class="study-countdown-row mt-2">
+          <div>
+            <div class="text-dim fw-800" style="font-size:0.66rem;text-transform:uppercase;">TEMPO RESTANTE PARA ESTUDAR</div>
+            <div class="study-countdown" id="st-countdown-val">--:--</div>
+          </div>
+          <div id="st-game-date-pill" class="badge badge-gold hidden" style="font-size:0.7rem;padding:6px 10px;"></div>
+        </div>
+        <div id="st-host-msg-banner" class="card-soft mt-2 hidden" style="font-size:0.8rem;border-color:rgba(251,191,36,0.45);"></div>
+        <div class="text-dim mt-2" style="font-size:0.7rem;">
+          ⚠️ Quando o cronômetro zerar, o acesso será <strong>bloqueado automaticamente</strong> e as perguntas voltarão a aparecer somente no dia do jogo.
+        </div>
+      </div>
+
+      <!-- Barra de controles de estudo -->
+      <div class="card mb-2">
+        <div class="flex items-center justify-between flex-wrap gap-1 mb-2">
+          <h2 class="section-title" style="margin:0;">📖 PERGUNTAS PARA ESTUDO</h2>
+          <span class="badge badge-gold" id="st-total-badge">0 PERGUNTAS</span>
+        </div>
+
+        <div class="phase-counts-strip" id="st-phase-counts"></div>
+
+        <!-- Seletor de modo (só exibido se o apresentador liberar o gabarito) -->
+        <div id="st-mode-controls" class="study-mode-bar hidden mb-2">
+          <div class="flex gap-1">
+            <button type="button" class="btn btn-gold btn-sm flex-1" id="st-mode-review">📖 MODO REVISÃO</button>
+            <button type="button" class="btn btn-secondary btn-sm flex-1" id="st-mode-practice">🧪 MODO SIMULADO</button>
+          </div>
+          <div class="flex gap-1 mt-1" id="st-review-actions">
+            <button type="button" class="btn btn-secondary btn-sm flex-1" id="st-btn-show-all">👁️ MOSTRAR TODOS GABARITOS</button>
+            <button type="button" class="btn btn-secondary btn-sm flex-1" id="st-btn-hide-all">🙈 OCULTAR TODOS</button>
+          </div>
+          <div class="hidden mt-1" id="st-practice-bar">
+            <div class="flex items-center justify-between flex-wrap gap-1 card-soft" style="padding:7px 10px;font-size:0.76rem;">
+              <span>✅ Acertos: <strong class="text-green" id="st-prac-ok">0</strong> • ❌ Erros: <strong class="text-red" id="st-prac-err">0</strong> • Respondidas: <strong id="st-prac-tot">0</strong></span>
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:28px;padding:2px 8px;" id="st-btn-reset-prac">🔄 ZERAR</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="st-no-answers-note" class="card-soft hidden mb-2 text-center" style="font-size:0.76rem;border-color:rgba(56,189,248,0.45);">
+          ℹ️ O apresentador liberou as perguntas e alternativas <strong>sem exibir o gabarito</strong> durante o estudo — pesquise e prepare-se!
+        </div>
+
+        <div class="phase-tabs mb-2" id="st-phase-tabs">
+          <button type="button" class="phase-tab active" data-phase="0">TODAS</button>
+          <button type="button" class="phase-tab" data-phase="1">FASE 1</button>
+          <button type="button" class="phase-tab" data-phase="2">FASE 2</button>
+          <button type="button" class="phase-tab" data-phase="3">FASE 3</button>
+          <button type="button" class="phase-tab" data-phase="4">FASE 4 (1M)</button>
+        </div>
+        <input id="st-search-input" type="text" class="input" placeholder="🔍 Buscar pergunta, categoria ou alternativa..." />
+      </div>
+
+      <!-- Lista de perguntas -->
+      <div id="st-list-container"></div>
+    </section>
+  </main>
+
+  <!-- Firebase Compat SDK (só é ativado quando js/firebase-config.js estiver preenchido) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/study.js"></script>
+</body>
+</html>

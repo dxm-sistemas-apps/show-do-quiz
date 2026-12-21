@@ -1,10 +1,11 @@
-const CACHE_NAME = "show-quiz-v3";
+const CACHE_NAME = "show-quiz-v5";
 const ASSETS = [
   "./",
   "./index.html",
   "./apresentador.html",
   "./participante.html",
   "./tv.html",
+  "./estudo.html",
   "./css/styles.css",
   "./js/firebase-config.js",
   "./js/config.js",
@@ -15,6 +16,7 @@ const ASSETS = [
   "./js/host.js",
   "./js/player.js",
   "./js/tv.js",
+  "./js/study.js",
   "./assets/icon-192.png",
   "./assets/icon-512.png"
 ];

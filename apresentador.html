@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#040b24" />
-  <title>Apresentador — Show do Quiz v3</title>
+  <title>Apresentador — Show do Quiz v5</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="stylesheet" href="css/styles.css" />
@@ -115,9 +115,30 @@
 
     <!-- ==================== ABA 3: BANCO DE PERGUNTAS ==================== -->
     <section id="tab-questions" class="tab-panel hidden">
+      <!-- Card do Banco Oficial gravado no App -->
+      <div class="card master-bank-card unset mb-2" id="master-bank-card">
+        <div class="flex items-center justify-between flex-wrap gap-1 mb-1">
+          <h2 class="section-title" style="margin:0;">🔒 BANCO OFICIAL DO APP (AO INICIAR)</h2>
+          <span class="badge badge-info" id="master-bank-badge">PADRÃO DO ARQUIVO</span>
+        </div>
+        <p class="master-status-text" id="master-bank-status">
+          Carregando estado do banco oficial...
+        </p>
+        <div class="phase-counts-strip" id="q-phase-counts"></div>
+        <button type="button" id="btn-save-master" class="btn btn-success btn-lg w-full">
+          💾 GRAVAR ESTAS PERGUNTAS NO APP
+        </button>
+        <div class="grid-3 mt-2">
+          <button type="button" id="btn-download-sample-js" class="btn btn-outline-gold btn-sm" title="Baixa o arquivo sample-questions.js pronto para substituir no GitHub Pages ou APK">📦 BAIXAR .JS</button>
+          <button type="button" id="btn-load-master" class="btn btn-secondary btn-sm" title="Substitui a lista desta sala pelo Banco Oficial gravado">♻️ CARREGAR GRAVADO</button>
+          <button type="button" id="btn-clear-master" class="btn btn-secondary btn-sm" title="Apaga o Banco Oficial gravado e volta ao padrão de js/sample-questions.js">↩️ VOLTAR PADRÃO</button>
+        </div>
+      </div>
+
+      <!-- Ações do banco da sala -->
       <div class="card mb-2">
         <div class="flex items-center justify-between flex-wrap gap-1 mb-2">
-          <h2 class="section-title" style="margin:0;">📚 BANCO DE PERGUNTAS</h2>
+          <h2 class="section-title" style="margin:0;">📚 GERENCIAR PERGUNTAS</h2>
           <span class="badge badge-gold" id="q-total-badge">0 PERGUNTAS</span>
         </div>
 
@@ -126,12 +147,13 @@
           <button type="button" id="btn-open-import" class="btn btn-primary">📥 IMPORTAR JSON</button>
         </div>
         <div class="grid-3">
-          <button type="button" id="btn-export-q" class="btn btn-secondary btn-sm">📤 EXPORTAR</button>
+          <button type="button" id="btn-export-q" class="btn btn-secondary btn-sm">📤 EXPORTAR JSON</button>
           <button type="button" id="btn-reset-used" class="btn btn-secondary btn-sm">🔄 ZERAR USADAS</button>
           <button type="button" id="btn-seed-samples" class="btn btn-outline-gold btn-sm">✨ +40 PADRÃO</button>
         </div>
       </div>
 
+      <!-- Filtro e Exclusão em Lote -->
       <div class="card">
         <div class="phase-tabs mb-2" id="q-phase-tabs">
           <button type="button" class="phase-tab active" data-phase="0">TODAS</button>
@@ -141,11 +163,124 @@
           <button type="button" class="phase-tab" data-phase="4">FASE 4 (1M)</button>
         </div>
         <input id="q-search-input" type="text" class="input mb-2" placeholder="🔍 Buscar pergunta ou categoria..." />
+
+        <div class="q-bulk-bar">
+          <div class="flex items-center gap-1 flex-wrap">
+            <button type="button" id="btn-select-filtered" class="btn btn-secondary btn-sm" style="min-height:32px;">☑️ SELECIONAR FILTRADAS</button>
+            <button type="button" id="btn-clear-selection" class="btn btn-secondary btn-sm hidden" style="min-height:32px;">✖️ DESMARCAR</button>
+          </div>
+          <button type="button" id="btn-delete-selected" class="btn btn-danger btn-sm hidden" style="min-height:32px;">🗑️ EXCLUIR (0)</button>
+        </div>
+
+        <label class="check-row" for="chk-quick-delete" style="margin-bottom:8px;">
+          <input id="chk-quick-delete" type="checkbox" />
+          <span>Exclusão rápida no botão 🗑️ (exclui direto sem pedir confirmação a cada pergunta)</span>
+        </label>
+
         <div id="q-list-container"></div>
       </div>
     </section>
 
-    <!-- ==================== ABA 4: CONFIGURAÇÕES E LINKS ==================== -->
+        <!-- ==================== ABA 4: ESTUDO (PRAZO PRÉ-JOGO) ==================== -->
+    <section id="tab-study" class="tab-panel hidden">
+      <!-- Status ao vivo da Área de Estudo -->
+      <div class="card master-bank-card unset mb-2" id="host-study-status-card">
+        <div class="flex items-center justify-between flex-wrap gap-1 mb-1">
+          <h2 class="section-title" style="margin:0;">📖 ÁREA DE ESTUDO PRÉ-JOGO</h2>
+          <span class="badge badge-info" id="host-study-badge">NÃO PUBLICADO</span>
+        </div>
+        <p class="master-status-text" id="host-study-status-text">
+          Configure uma data e horário limite abaixo e publique a lista atual de perguntas para os participantes estudarem.
+        </p>
+        <div class="study-countdown-row hidden" id="host-study-cd-row">
+          <div>
+            <div class="text-dim fw-800" style="font-size:0.64rem;text-transform:uppercase;">TEMPO RESTANTE ATÉ BLOQUEAR</div>
+            <div class="study-countdown" id="host-study-countdown" style="font-size:1.55rem;">--:--</div>
+          </div>
+          <span class="badge badge-gold" id="host-study-count-pill">0 PERGUNTAS</span>
+        </div>
+        <div id="host-study-outdated-warn" class="hidden mt-2" style="background:rgba(245,158,11,0.2);border:1px solid #f59e0b;border-radius:10px;padding:7px 10px;font-size:0.74rem;color:#fde68a;">
+          ⚠️ Sua lista na aba <strong>PERGUNTAS</strong> mudou desde a última publicação do estudo. Clique em <strong>PUBLICAR / ATUALIZAR ESTUDO</strong> se quiser enviar as alterações.
+        </div>
+      </div>
+
+      <!-- Configuração do prazo e publicação -->
+      <div class="card mb-2">
+        <h2 class="section-title">⏰ PRAZO E OPÇÕES DE ESTUDO</h2>
+
+        <label class="check-row" for="st-cfg-enabled">
+          <input id="st-cfg-enabled" type="checkbox" checked />
+          <span>Liberar acesso às perguntas para estudo até o prazo abaixo</span>
+        </label>
+
+        <div class="field">
+          <label for="st-cfg-deadline">DATA E HORÁRIO LIMITE PARA ESTUDAR (OBRIGATÓRIO)</label>
+          <input id="st-cfg-deadline" class="input" type="datetime-local" />
+        </div>
+
+        <div class="quick-date-row">
+          <button type="button" class="btn btn-secondary btn-sm" style="min-height:32px;padding:4px;" data-add-hours="1">+1 HORA</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="min-height:32px;padding:4px;" data-add-hours="24">+1 DIA</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="min-height:32px;padding:4px;" data-add-hours="72">+3 DIAS</button>
+          <button type="button" class="btn btn-secondary btn-sm" style="min-height:32px;padding:4px;" data-add-hours="168">+7 DIAS</button>
+        </div>
+
+        <div class="field">
+          <label for="st-cfg-gamedate">DATA E HORÁRIO DO JOGO (OPCIONAL — INFORMATIVO)</label>
+          <input id="st-cfg-gamedate" class="input" type="datetime-local" />
+        </div>
+
+        <label class="check-row" for="st-cfg-show-answers">
+          <input id="st-cfg-show-answers" type="checkbox" checked />
+          <span>Mostrar gabarito (resposta correta) e liberar Modo Simulado no estudo</span>
+        </label>
+
+        <label class="check-row" for="st-cfg-show-hints">
+          <input id="st-cfg-show-hints" type="checkbox" />
+          <span>Mostrar dicas/curiosidades durante o estudo</span>
+        </label>
+
+        <div class="field">
+          <label for="st-cfg-message">AVISO PARA OS PARTICIPANTES (OPCIONAL)</label>
+          <textarea id="st-cfg-message" class="textarea" style="min-height:60px;" maxlength="500" placeholder="Ex.: Estudem com atenção! Após o prazo, as perguntas só voltam na hora do jogo."></textarea>
+        </div>
+
+        <button type="button" id="btn-publish-study" class="btn btn-success btn-lg w-full">
+          📢 PUBLICAR / ATUALIZAR ESTUDO
+        </button>
+
+        <div class="grid-2 mt-2">
+          <button type="button" id="btn-lock-study" class="btn btn-danger btn-sm">🔒 BLOQUEAR AGORA</button>
+          <button type="button" id="btn-delete-study" class="btn btn-secondary btn-sm">🗑️ APAGAR CÓPIA ESTUDO</button>
+        </div>
+      </div>
+
+      <!-- Link da Área de Estudo -->
+      <div class="card mb-2">
+        <h2 class="section-title">🔗 LINK DA ÁREA DE ESTUDO</h2>
+        <div class="link-box" id="link-study"></div>
+        <div class="flex gap-1 mt-2">
+          <button type="button" class="btn btn-secondary btn-sm flex-1" id="copy-study">📋 COPIAR</button>
+          <a class="btn btn-primary btn-sm flex-1" id="open-study" target="_blank" rel="noopener">↗️ ABRIR</a>
+          <a class="btn btn-success btn-sm flex-1" id="wa-study" target="_blank" rel="noopener">💬 WHATSAPP</a>
+        </div>
+      </div>
+
+      <!-- Checklist de Segurança -->
+      <div class="card">
+        <h2 class="section-title">🛡️ SEGURANÇA PARA BLOQUEAR DE VERDADE</h2>
+        <ol class="sec-checklist">
+          <li><strong>Regras do Firebase (obrigatório):</strong> publique o <code>firestore.rules</code> atualizado da v5 no Console do Firebase. Ele valida <code>request.time &lt; deadline</code> no <strong>servidor do Google</strong>, impedindo burlar o prazo trocando o relógio do celular ou notebook.</li>
+          <li><strong>Arquivos no GitHub Pages:</strong> se o repositório for público, não envie <code>perguntas-exemplo.json</code> nem <code>banco-80-perguntas-gerais.json</code> para o site, e substitua <code>js/sample-questions.js</code> pelo arquivo vazio abaixo (depois de gravar seu Banco Oficial no Firebase).</li>
+          <li><strong>Limite sem login:</strong> sem Firebase Authentication, quem souber inspecionar requisições de rede no navegador ainda poderia tentar consultar a coleção do apresentador. Para jogos em família/amigos, o prazo no servidor + remoção dos arquivos estáticos já resolve com praticidade.</li>
+        </ol>
+        <button type="button" id="btn-download-empty-sample-js" class="btn btn-outline-gold btn-sm w-full mt-2">
+          🧹 BAIXAR sample-questions.js VAZIO (P/ NÃO EXPOR NO GITHUB)
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 5: CONFIGURAÇÕES E LINKS ==================== -->
     <section id="tab-settings" class="tab-panel hidden">
       <div class="card mb-2">
         <h2 class="section-title">🔗 LINKS DAS TELAS (SALA <span id="cfg-room-label">---</span>)</h2>
@@ -306,6 +441,10 @@
         <code>{"phase":1,"text":"...","options":["A","B","C","D"],"correctIndex":0,"category":"...","hint":"..."}</code>
       </p>
       <input id="import-file-input" type="file" accept=".json,application/json" class="input mb-2" />
+      <div class="radio-row">
+        <label><input type="radio" name="import-mode" value="merge" checked /> <span><strong>Somar</strong> às perguntas atuais (junta upload + padrão)</span></label>
+        <label><input type="radio" name="import-mode" value="replace" /> <span><strong>Substituir</strong> todas as perguntas atuais por este JSON</span></label>
+      </div>
       <textarea id="import-json-text" class="textarea" style="min-height:130px;font-family:monospace;font-size:0.75rem;" placeholder='[ {"phase": 1, "text": "Qual...", "options": ["...","...","...","..."], "correctIndex": 2} ]'></textarea>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" id="btn-close-import">FECHAR</button>
@@ -339,6 +478,10 @@
     <button type="button" class="nav-item" data-tab="questions">
       <span class="nav-icon">📚</span>
       <span>PERGUNTAS</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="study">
+      <span class="nav-icon">📖</span>
+      <span>ESTUDO</span>
     </button>
     <button type="button" class="nav-item" data-tab="settings">
       <span class="nav-icon">⚙️</span>

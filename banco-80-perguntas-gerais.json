@@ -1,0 +1,1122 @@
+[
+  {
+    "id": "kg_f1_01",
+    "phase": 1,
+    "category": "GEOGRAFIA",
+    "text": "Qual é a capital da Argentina?",
+    "options": [
+      "Montevidéu",
+      "Santiago",
+      "Buenos Aires",
+      "Assunção"
+    ],
+    "correctIndex": 2,
+    "hint": "É a maior cidade argentina, situada às margens do Rio da Prata."
+  },
+  {
+    "id": "kg_f1_02",
+    "phase": 1,
+    "category": "GEOGRAFIA",
+    "text": "Em qual região do Brasil fica o estado da Bahia?",
+    "options": [
+      "Centro-Oeste",
+      "Nordeste",
+      "Sudeste",
+      "Norte"
+    ],
+    "correctIndex": 1,
+    "hint": "Faz divisa com Sergipe, Alagoas, Pernambuco e Minas Gerais."
+  },
+  {
+    "id": "kg_f1_03",
+    "phase": 1,
+    "category": "CIÊNCIAS",
+    "text": "Qual astro ocupa o centro do Sistema Solar?",
+    "options": [
+      "Júpiter",
+      "Sol",
+      "Terra",
+      "Lua"
+    ],
+    "correctIndex": 1,
+    "hint": "É a estrela responsável pela luz e pelo calor do sistema."
+  },
+  {
+    "id": "kg_f1_04",
+    "phase": 1,
+    "category": "CORPO HUMANO",
+    "text": "Quantos sentidos clássicos são tradicionalmente atribuídos ao ser humano?",
+    "options": [
+      "7",
+      "6",
+      "4",
+      "5"
+    ],
+    "correctIndex": 3,
+    "hint": "Visão, audição, olfato, paladar e tato."
+  },
+  {
+    "id": "kg_f1_05",
+    "phase": 1,
+    "category": "NATUREZA",
+    "text": "Qual destes animais é um mamífero?",
+    "options": [
+      "Pinguim",
+      "Tubarão",
+      "Tartaruga",
+      "Baleia"
+    ],
+    "correctIndex": 3,
+    "hint": "Apesar de viver na água, respira ar pelos pulmões e amamenta os filhotes."
+  },
+  {
+    "id": "kg_f1_06",
+    "phase": 1,
+    "category": "MATEMÁTICA",
+    "text": "Quantos lados tem um triângulo?",
+    "options": [
+      "4",
+      "2",
+      "3",
+      "5"
+    ],
+    "correctIndex": 2,
+    "hint": "O próprio prefixo 'tri' indica a quantidade."
+  },
+  {
+    "id": "kg_f1_07",
+    "phase": 1,
+    "category": "LÍNGUA PORTUGUESA",
+    "text": "Qual é o antônimo da palavra 'rápido'?",
+    "options": [
+      "Ligeiro",
+      "Lento",
+      "Veloz",
+      "Ágil"
+    ],
+    "correctIndex": 1,
+    "hint": "Antônimo é a palavra de sentido oposto."
+  },
+  {
+    "id": "kg_f1_08",
+    "phase": 1,
+    "category": "CONHECIMENTOS GERAIS",
+    "text": "Quantas horas existem em um dia completo?",
+    "options": [
+      "36",
+      "48",
+      "24",
+      "12"
+    ],
+    "correctIndex": 2,
+    "hint": "Equivale ao tempo aproximado de uma rotação completa da Terra."
+  },
+  {
+    "id": "kg_f1_09",
+    "phase": 1,
+    "category": "GEOGRAFIA",
+    "text": "Qual é o idioma oficial falado tanto em Portugal quanto no Brasil?",
+    "options": [
+      "Francês",
+      "Português",
+      "Espanhol",
+      "Italiano"
+    ],
+    "correctIndex": 1,
+    "hint": "Língua românica originada na Península Ibérica."
+  },
+  {
+    "id": "kg_f1_10",
+    "phase": 1,
+    "category": "CIÊNCIAS",
+    "text": "A que temperatura a água pura ferve ao nível do mar?",
+    "options": [
+      "100 °C",
+      "50 °C",
+      "150 °C",
+      "0 °C"
+    ],
+    "correctIndex": 0,
+    "hint": "Na escala Celsius, 0 °C é o congelamento e esse valor marca a ebulição."
+  },
+  {
+    "id": "kg_f1_11",
+    "phase": 1,
+    "category": "ESPORTES",
+    "text": "No futebol de campo oficial, quantos jogadores de cada equipe iniciam a partida em campo?",
+    "options": [
+      "12",
+      "9",
+      "10",
+      "11"
+    ],
+    "correctIndex": 3,
+    "hint": "São dez jogadores de linha e um goleiro."
+  },
+  {
+    "id": "kg_f1_12",
+    "phase": 1,
+    "category": "GEOGRAFIA",
+    "text": "Qual famoso monumento de ferro está localizado em Paris, na França?",
+    "options": [
+      "Torre Eiffel",
+      "Big Ben",
+      "Coliseu",
+      "Estátua da Liberdade"
+    ],
+    "correctIndex": 0,
+    "hint": "Foi inaugurado em 1889 para a Exposição Universal."
+  },
+  {
+    "id": "kg_f1_13",
+    "phase": 1,
+    "category": "HISTÓRIA DO BRASIL",
+    "text": "Em que ano foi proclamada a Independência do Brasil por Dom Pedro I?",
+    "options": [
+      "1889",
+      "1900",
+      "1822",
+      "1500"
+    ],
+    "correctIndex": 2,
+    "hint": "Ocorreu em 7 de setembro, às margens do riacho Ipiranga."
+  },
+  {
+    "id": "kg_f1_14",
+    "phase": 1,
+    "category": "NATUREZA",
+    "text": "Qual parte da planta é a principal responsável por realizar a fotossíntese?",
+    "options": [
+      "Sementes",
+      "Flores",
+      "Raízes",
+      "Folhas"
+    ],
+    "correctIndex": 3,
+    "hint": "Elas concentram a clorofila, que capta a luz solar."
+  },
+  {
+    "id": "kg_f1_15",
+    "phase": 1,
+    "category": "MATEMÁTICA",
+    "text": "Qual é o resultado da soma 12 + 15 + 3?",
+    "options": [
+      "30",
+      "27",
+      "29",
+      "28"
+    ],
+    "correctIndex": 0,
+    "hint": "12 + 15 resulta em 27; somando 3 fecha uma dezena exata."
+  },
+  {
+    "id": "kg_f1_16",
+    "phase": 1,
+    "category": "CULINÁRIA",
+    "text": "Qual país é tradicionalmente reconhecido como berço da pizza moderna?",
+    "options": [
+      "Espanha",
+      "Itália",
+      "Portugal",
+      "Grécia"
+    ],
+    "correctIndex": 1,
+    "hint": "A receita clássica Margherita surgiu em Nápoles."
+  },
+  {
+    "id": "kg_f1_17",
+    "phase": 1,
+    "category": "MÚSICA",
+    "text": "Quantas cordas possui um violão clássico tradicional?",
+    "options": [
+      "4",
+      "5",
+      "8",
+      "6"
+    ],
+    "correctIndex": 3,
+    "hint": "Afinadas tradicionalmente em Mi, Lá, Ré, Sol, Si e Mi."
+  },
+  {
+    "id": "kg_f1_18",
+    "phase": 1,
+    "category": "GEOGRAFIA",
+    "text": "Qual é o maior país da América do Sul em área territorial?",
+    "options": [
+      "Peru",
+      "Colômbia",
+      "Brasil",
+      "Argentina"
+    ],
+    "correctIndex": 2,
+    "hint": "Ocupa quase metade da área total do continente sul-americano."
+  },
+  {
+    "id": "kg_f1_19",
+    "phase": 1,
+    "category": "ASTRONOMIA",
+    "text": "Qual é o único satélite natural da Terra?",
+    "options": [
+      "Lua",
+      "Fobos",
+      "Europa",
+      "Titã"
+    ],
+    "correctIndex": 0,
+    "hint": "É responsável pelas marés oceânicas terrestres."
+  },
+  {
+    "id": "kg_f1_20",
+    "phase": 1,
+    "category": "ESPORTES",
+    "text": "Quantos anéis entrelaçados formam o símbolo oficial dos Jogos Olímpicos?",
+    "options": [
+      "5",
+      "4",
+      "7",
+      "6"
+    ],
+    "correctIndex": 0,
+    "hint": "Eles representam a união dos cinco continentes habitados."
+  },
+  {
+    "id": "kg_f2_01",
+    "phase": 2,
+    "category": "GEOGRAFIA",
+    "text": "Qual é a capital do Canadá?",
+    "options": [
+      "Ottawa",
+      "Vancouver",
+      "Toronto",
+      "Montreal"
+    ],
+    "correctIndex": 0,
+    "hint": "Não é a cidade mais populosa do país, embora fique na província de Ontário."
+  },
+  {
+    "id": "kg_f2_02",
+    "phase": 2,
+    "category": "HISTÓRIA DO BRASIL",
+    "text": "Qual lei aboliu a escravidão no Brasil em 13 de maio de 1888?",
+    "options": [
+      "Lei do Ventre Livre",
+      "Lei Áurea",
+      "Lei Eusébio de Queirós",
+      "Lei Saraiva-Cotegipe"
+    ],
+    "correctIndex": 1,
+    "hint": "Foi assinada pela Princesa Isabel durante o Segundo Reinado."
+  },
+  {
+    "id": "kg_f2_03",
+    "phase": 2,
+    "category": "ASTRONOMIA",
+    "text": "Qual planeta do Sistema Solar está mais próximo do Sol?",
+    "options": [
+      "Mercúrio",
+      "Terra",
+      "Marte",
+      "Vênus"
+    ],
+    "correctIndex": 0,
+    "hint": "Apesar de não ser o mais quente, é o primeiro na ordem a partir do Sol."
+  },
+  {
+    "id": "kg_f2_04",
+    "phase": 2,
+    "category": "LITERATURA",
+    "text": "Quem escreveu o clássico 'O Pequeno Príncipe'?",
+    "options": [
+      "Victor Hugo",
+      "Júlio Verne",
+      "Charles Perrault",
+      "Antoine de Saint-Exupéry"
+    ],
+    "correctIndex": 3,
+    "hint": "Escritor e aviador francês que publicou a obra em 1943."
+  },
+  {
+    "id": "kg_f2_05",
+    "phase": 2,
+    "category": "GEOGRAFIA",
+    "text": "Qual é o maior rio do mundo em volume de água?",
+    "options": [
+      "Rio Mississipi",
+      "Rio Nilo",
+      "Rio Paraná",
+      "Rio Amazonas"
+    ],
+    "correctIndex": 3,
+    "hint": "Deságua no Oceano Atlântico no norte do Brasil."
+  },
+  {
+    "id": "kg_f2_06",
+    "phase": 2,
+    "category": "HISTÓRIA MUNDIAL",
+    "text": "Em que ano teve início a Segunda Guerra Mundial?",
+    "options": [
+      "1941",
+      "1939",
+      "1914",
+      "1945"
+    ],
+    "correctIndex": 1,
+    "hint": "Começou em setembro daquele ano, com a invasão da Polônia."
+  },
+  {
+    "id": "kg_f2_07",
+    "phase": 2,
+    "category": "ARTES",
+    "text": "Qual pintor holandês criou a célebre tela 'A Noite Estrelada'?",
+    "options": [
+      "Claude Monet",
+      "Pablo Picasso",
+      "Rembrandt",
+      "Vincent van Gogh"
+    ],
+    "correctIndex": 3,
+    "hint": "Pintada em 1889 no estilo pós-impressionista."
+  },
+  {
+    "id": "kg_f2_08",
+    "phase": 2,
+    "category": "CORPO HUMANO",
+    "text": "Qual é o maior órgão externo do corpo humano?",
+    "options": [
+      "Pele",
+      "Intestino",
+      "Pulmão",
+      "Fígado"
+    ],
+    "correctIndex": 0,
+    "hint": "Reveste toda a superfície corporal e protege contra agentes externos."
+  },
+  {
+    "id": "kg_f2_09",
+    "phase": 2,
+    "category": "QUÍMICA",
+    "text": "Qual é o símbolo químico do sódio na tabela periódica?",
+    "options": [
+      "So",
+      "Na",
+      "Sd",
+      "S"
+    ],
+    "correctIndex": 1,
+    "hint": "O símbolo deriva do nome em latim 'natrium'."
+  },
+  {
+    "id": "kg_f2_10",
+    "phase": 2,
+    "category": "GEOGRAFIA",
+    "text": "Em qual cidade italiana está localizado o Coliseu?",
+    "options": [
+      "Veneza",
+      "Florença",
+      "Roma",
+      "Milão"
+    ],
+    "correctIndex": 2,
+    "hint": "Fica no centro histórico da capital da Itália."
+  },
+  {
+    "id": "kg_f2_11",
+    "phase": 2,
+    "category": "MITOLOGIA",
+    "text": "Na mitologia grega, quem é o deus dos mares e dos oceanos?",
+    "options": [
+      "Poseidon",
+      "Apolo",
+      "Hades",
+      "Ares"
+    ],
+    "correctIndex": 0,
+    "hint": "É representado tradicionalmente segurando um tridente."
+  },
+  {
+    "id": "kg_f2_12",
+    "phase": 2,
+    "category": "ESPORTES",
+    "text": "De quantos em quantos anos ocorrem tradicionalmente os Jogos Olímpicos de Verão?",
+    "options": [
+      "4 anos",
+      "3 anos",
+      "5 anos",
+      "2 anos"
+    ],
+    "correctIndex": 0,
+    "hint": "O ciclo regular entre edições é chamado de Olimpíada."
+  },
+  {
+    "id": "kg_f2_13",
+    "phase": 2,
+    "category": "HISTÓRIA DO BRASIL",
+    "text": "Qual cidade foi a primeira capital do Brasil, de 1549 a 1763?",
+    "options": [
+      "Recife",
+      "Olinda",
+      "Salvador",
+      "Rio de Janeiro"
+    ],
+    "correctIndex": 2,
+    "hint": "Foi fundada por Tomé de Sousa no atual estado da Bahia."
+  },
+  {
+    "id": "kg_f2_14",
+    "phase": 2,
+    "category": "BIOLOGIA",
+    "text": "Qual tipo sanguíneo é conhecido como doador universal de hemácias?",
+    "options": [
+      "O positivo (O+)",
+      "AB positivo (AB+)",
+      "O negativo (O-)",
+      "A negativo (A-)"
+    ],
+    "correctIndex": 2,
+    "hint": "Não possui os antígenos A, B nem o fator Rh."
+  },
+  {
+    "id": "kg_f2_15",
+    "phase": 2,
+    "category": "GEOGRAFIA",
+    "text": "Qual país asiático é conhecido como a 'Terra do Sol Nascente'?",
+    "options": [
+      "Coreia do Sul",
+      "Japão",
+      "China",
+      "Tailândia"
+    ],
+    "correctIndex": 1,
+    "hint": "O nome local 'Nihon' significa literalmente 'origem do sol'."
+  },
+  {
+    "id": "kg_f2_16",
+    "phase": 2,
+    "category": "CINEMA",
+    "text": "Qual estúdio produziu 'Toy Story' (1995), o primeiro longa-metragem totalmente em computação gráfica?",
+    "options": [
+      "Sony Pictures",
+      "Illumination",
+      "Pixar",
+      "DreamWorks"
+    ],
+    "correctIndex": 2,
+    "hint": "Foi lançado em parceria com a Disney e criou personagens como Woody e Buzz."
+  },
+  {
+    "id": "kg_f2_17",
+    "phase": 2,
+    "category": "ASTRONOMIA",
+    "text": "Qual planeta do Sistema Solar é mais famoso por seu amplo e brilhante sistema de anéis?",
+    "options": [
+      "Vênus",
+      "Netuno",
+      "Saturno",
+      "Urano"
+    ],
+    "correctIndex": 2,
+    "hint": "É o segundo maior planeta do Sistema Solar."
+  },
+  {
+    "id": "kg_f2_18",
+    "phase": 2,
+    "category": "MATEMÁTICA",
+    "text": "Quanto é 25% de 200?",
+    "options": [
+      "75",
+      "25",
+      "40",
+      "50"
+    ],
+    "correctIndex": 3,
+    "hint": "25% corresponde a exatamente um quarto de um valor."
+  },
+  {
+    "id": "kg_f2_19",
+    "phase": 2,
+    "category": "MÚSICA",
+    "text": "Quem compôs a famosa 'Nona Sinfonia', que inclui o 'Hino à Alegria'?",
+    "options": [
+      "Johann Sebastian Bach",
+      "Ludwig van Beethoven",
+      "Frédéric Chopin",
+      "Wolfgang Amadeus Mozart"
+    ],
+    "correctIndex": 1,
+    "hint": "Compositor alemão que estreou a obra em Viena em 1824."
+  },
+  {
+    "id": "kg_f2_20",
+    "phase": 2,
+    "category": "TECNOLOGIA",
+    "text": "Em informática, o que significa a sigla 'CPU' em português?",
+    "options": [
+      "Painel de Controle do Usuário",
+      "Memória de Vídeo Integrada",
+      "Cartão de Rede Universal",
+      "Unidade Central de Processamento"
+    ],
+    "correctIndex": 3,
+    "hint": "Vem do inglês 'Central Processing Unit', o cérebro de cálculo do computador."
+  },
+  {
+    "id": "kg_f3_01",
+    "phase": 3,
+    "category": "GEOGRAFIA",
+    "text": "Qual estreito separa a Europa da África e liga o Oceano Atlântico ao Mar Mediterrâneo?",
+    "options": [
+      "Estreito de Ormuz",
+      "Estreito de Gibraltar",
+      "Estreito de Magalhães",
+      "Estreito de Bering"
+    ],
+    "correctIndex": 1,
+    "hint": "Fica entre a Espanha e o Marrocos."
+  },
+  {
+    "id": "kg_f3_02",
+    "phase": 3,
+    "category": "HISTÓRIA MUNDIAL",
+    "text": "Em que ano ocorreu a queda do Muro de Berlim?",
+    "options": [
+      "1991",
+      "1989",
+      "1985",
+      "1987"
+    ],
+    "correctIndex": 1,
+    "hint": "Aconteceu em 9 de novembro, dois anos antes da dissolução da União Soviética."
+  },
+  {
+    "id": "kg_f3_03",
+    "phase": 3,
+    "category": "FÍSICA",
+    "text": "Qual é a unidade de medida da resistência elétrica no Sistema Internacional (SI)?",
+    "options": [
+      "Ohm",
+      "Ampère",
+      "Volt",
+      "Watt"
+    ],
+    "correctIndex": 0,
+    "hint": "É representada pela letra grega ômega (Ω)."
+  },
+  {
+    "id": "kg_f3_04",
+    "phase": 3,
+    "category": "LITERATURA",
+    "text": "Qual poeta português escreveu a obra épica 'Os Lusíadas'?",
+    "options": [
+      "Eça de Queirós",
+      "José Saramago",
+      "Luís de Camões",
+      "Fernando Pessoa"
+    ],
+    "correctIndex": 2,
+    "hint": "Publicada em 1572, narra a viagem de Vasco da Gama às Índias."
+  },
+  {
+    "id": "kg_f3_05",
+    "phase": 3,
+    "category": "QUÍMICA",
+    "text": "Qual é o símbolo químico da prata na tabela periódica?",
+    "options": [
+      "Pt",
+      "Ar",
+      "Ag",
+      "Pr"
+    ],
+    "correctIndex": 2,
+    "hint": "O símbolo vem do termo em latim 'argentum'."
+  },
+  {
+    "id": "kg_f3_06",
+    "phase": 3,
+    "category": "HISTÓRIA DO BRASIL",
+    "text": "Qual presidente brasileiro conduziu a construção e inauguração de Brasília em 1960?",
+    "options": [
+      "Eurico Gaspar Dutra",
+      "Jânio Quadros",
+      "Getúlio Vargas",
+      "Juscelino Kubitschek"
+    ],
+    "correctIndex": 3,
+    "hint": "Ficou famoso pelo lema 'cinquenta anos em cinco'."
+  },
+  {
+    "id": "kg_f3_07",
+    "phase": 3,
+    "category": "GEOGRAFIA",
+    "text": "Qual é a capital da Turquia?",
+    "options": [
+      "Esmirna",
+      "Istambul",
+      "Antália",
+      "Ancara"
+    ],
+    "correctIndex": 3,
+    "hint": "Não é Istambul; tornou-se capital em 1923, na parte asiática do país."
+  },
+  {
+    "id": "kg_f3_08",
+    "phase": 3,
+    "category": "BIOLOGIA",
+    "text": "Qual cientista britânico publicou 'A Origem das Espécies' em 1859?",
+    "options": [
+      "Charles Darwin",
+      "Gregor Mendel",
+      "Louis Pasteur",
+      "Robert Hooke"
+    ],
+    "correctIndex": 0,
+    "hint": "Formulador da teoria da evolução por seleção natural."
+  },
+  {
+    "id": "kg_f3_09",
+    "phase": 3,
+    "category": "ARTES",
+    "text": "Em qual cidade espanhola está situado o Museu do Prado?",
+    "options": [
+      "Barcelona",
+      "Madri",
+      "Valência",
+      "Sevilha"
+    ],
+    "correctIndex": 1,
+    "hint": "É um dos principais museus de arte da capital da Espanha."
+  },
+  {
+    "id": "kg_f3_10",
+    "phase": 3,
+    "category": "ASTRONOMIA",
+    "text": "Qual é a grande galáxia espiral mais próxima da Via Láctea?",
+    "options": [
+      "Galáxia do Sombreiro",
+      "Nuvem de Oort",
+      "Galáxia do Redemoinho",
+      "Galáxia de Andrômeda"
+    ],
+    "correctIndex": 3,
+    "hint": "Também catalogada como M31, fica a cerca de 2,5 milhões de anos-luz."
+  },
+  {
+    "id": "kg_f3_11",
+    "phase": 3,
+    "category": "HISTÓRIA ANTIGA",
+    "text": "Qual povo antigo criou a escrita cuneiforme na Mesopotâmia?",
+    "options": [
+      "Fenícios",
+      "Hititas",
+      "Sumérios",
+      "Persas"
+    ],
+    "correctIndex": 2,
+    "hint": "Escreviam com estiletes em tábuas de argila na região do atual Iraque."
+  },
+  {
+    "id": "kg_f3_12",
+    "phase": 3,
+    "category": "GEOGRAFIA",
+    "text": "Qual país possui a maior área territorial do mundo?",
+    "options": [
+      "China",
+      "Canadá",
+      "Rússia",
+      "Estados Unidos"
+    ],
+    "correctIndex": 2,
+    "hint": "Estende-se entre o Leste Europeu e o norte da Ásia."
+  },
+  {
+    "id": "kg_f3_13",
+    "phase": 3,
+    "category": "CORPO HUMANO",
+    "text": "Qual é o menor osso do corpo humano, localizado no ouvido médio?",
+    "options": [
+      "Martelo",
+      "Patela",
+      "Bigorna",
+      "Estribo"
+    ],
+    "correctIndex": 3,
+    "hint": "Trabalha junto ao martelo e à bigorna na transmissão sonora."
+  },
+  {
+    "id": "kg_f3_14",
+    "phase": 3,
+    "category": "LITERATURA BRASILEIRA",
+    "text": "Quem escreveu o romance 'Grande Sertão: Veredas' (1956)?",
+    "options": [
+      "João Guimarães Rosa",
+      "Clarice Lispector",
+      "Érico Veríssimo",
+      "Graciliano Ramos"
+    ],
+    "correctIndex": 0,
+    "hint": "Narra a travessia do jagunço Riobaldo pelo sertão mineiro."
+  },
+  {
+    "id": "kg_f3_15",
+    "phase": 3,
+    "category": "GEOGRAFIA",
+    "text": "Qual rio corta a cidade de Paris, na França?",
+    "options": [
+      "Rio Loire",
+      "Rio Ródano",
+      "Rio Sena",
+      "Rio Elba"
+    ],
+    "correctIndex": 2,
+    "hint": "Passa próximo à Catedral de Notre-Dame e à Torre Eiffel."
+  },
+  {
+    "id": "kg_f3_16",
+    "phase": 3,
+    "category": "CIÊNCIAS",
+    "text": "Qual cientista descobriu a penicilina em 1928?",
+    "options": [
+      "Jonas Salk",
+      "Edward Jenner",
+      "Dmitri Mendeleiev",
+      "Alexander Fleming"
+    ],
+    "correctIndex": 3,
+    "hint": "Notou que um fungo impedia o crescimento de bactérias em uma placa."
+  },
+  {
+    "id": "kg_f3_17",
+    "phase": 3,
+    "category": "MITOLOGIA",
+    "text": "Na mitologia nórdica, qual é o nome do martelo do deus Thor?",
+    "options": [
+      "Excalibur",
+      "Mjölnir",
+      "Durandal",
+      "Gungnir"
+    ],
+    "correctIndex": 1,
+    "hint": "Gungnir é a lança de Odin; Excalibur é a espada do Rei Artur."
+  },
+  {
+    "id": "kg_f3_18",
+    "phase": 3,
+    "category": "MATEMÁTICA",
+    "text": "Qual é o único número primo que também é par?",
+    "options": [
+      "1",
+      "2",
+      "4",
+      "0"
+    ],
+    "correctIndex": 1,
+    "hint": "Todos os outros números pares são divisíveis por ele."
+  },
+  {
+    "id": "kg_f3_19",
+    "phase": 3,
+    "category": "HISTÓRIA MUNDIAL",
+    "text": "Em que século ocorreu a Queda da Bastilha (1789), marco da Revolução Francesa?",
+    "options": [
+      "Século XVIII",
+      "Século XIX",
+      "Século XVI",
+      "Século XVII"
+    ],
+    "correctIndex": 0,
+    "hint": "O ano de 1789 pertence aos cem anos entre 1701 e 1800."
+  },
+  {
+    "id": "kg_f3_20",
+    "phase": 3,
+    "category": "TECNOLOGIA",
+    "text": "Quem propôs a World Wide Web (WWW) em 1989 no CERN?",
+    "options": [
+      "Tim Berners-Lee",
+      "Alan Turing",
+      "Vint Cerf",
+      "Linus Torvalds"
+    ],
+    "correctIndex": 0,
+    "hint": "Cientista da computação britânico que também criou o HTML e o HTTP."
+  },
+  {
+    "id": "kg_f4_01",
+    "phase": 4,
+    "category": "QUÍMICA",
+    "text": "Qual elemento químico é representado pelo símbolo 'W' na tabela periódica?",
+    "options": [
+      "Tálio",
+      "Telúrio",
+      "Titânio",
+      "Tungstênio"
+    ],
+    "correctIndex": 3,
+    "hint": "Também chamado de volfrâmio, tem ponto de fusão altíssimo (era usado em filamentos de lâmpadas)."
+  },
+  {
+    "id": "kg_f4_02",
+    "phase": 4,
+    "category": "GEOGRAFIA MUNDIAL",
+    "text": "Qual é a capital do Cazaquistão?",
+    "options": [
+      "Baku",
+      "Almaty",
+      "Astana",
+      "Tashkent"
+    ],
+    "correctIndex": 2,
+    "hint": "Entre 2019 e 2022 chegou a se chamar Nur-Sultan antes de retomar o nome atual."
+  },
+  {
+    "id": "kg_f4_03",
+    "phase": 4,
+    "category": "HISTÓRIA MUNDIAL",
+    "text": "Qual conjunto de tratados assinado em 1648 pôs fim à Guerra dos Trinta Anos na Europa?",
+    "options": [
+      "Paz de Vestfália",
+      "Congresso de Viena",
+      "Tratado de Tordesilhas",
+      "Tratado de Utrecht"
+    ],
+    "correctIndex": 0,
+    "hint": "É considerado um marco do conceito moderno de soberania dos Estados."
+  },
+  {
+    "id": "kg_f4_04",
+    "phase": 4,
+    "category": "FÍSICA / ASTRONOMIA",
+    "text": "Qual é o nome do limite máximo de massa (~1,44 massa solar) para que uma estrela anã branca permaneça estável?",
+    "options": [
+      "Limite de Roche",
+      "Efeito Doppler",
+      "Horizonte de Eventos",
+      "Limite de Chandrasekhar"
+    ],
+    "correctIndex": 3,
+    "hint": "Batizado em homenagem ao astrofísico indiano-americano vencedor do Nobel de 1983."
+  },
+  {
+    "id": "kg_f4_05",
+    "phase": 4,
+    "category": "LITERATURA",
+    "text": "Qual escritor de língua portuguesa recebeu o Prêmio Nobel de Literatura em 1998?",
+    "options": [
+      "Jorge Amado",
+      "Mia Couto",
+      "José Saramago",
+      "Fernando Pessoa"
+    ],
+    "correctIndex": 2,
+    "hint": "Autor português de 'Ensaio sobre a Cegueira' e 'Memorial do Convento'."
+  },
+  {
+    "id": "kg_f4_06",
+    "phase": 4,
+    "category": "GEOGRAFIA MUNDIAL",
+    "text": "Em qual país está localizado o Lago Baikal, o lago mais profundo da Terra?",
+    "options": [
+      "Mongólia",
+      "Rússia",
+      "Canadá",
+      "Cazaquistão"
+    ],
+    "correctIndex": 1,
+    "hint": "Fica no sul da Sibéria e ultrapassa 1.600 metros de profundidade."
+  },
+  {
+    "id": "kg_f4_07",
+    "phase": 4,
+    "category": "HISTÓRIA DO BRASIL",
+    "text": "Em que ano ocorreu a Revolta da Vacina na cidade do Rio de Janeiro?",
+    "options": [
+      "1893",
+      "1922",
+      "1910",
+      "1904"
+    ],
+    "correctIndex": 3,
+    "hint": "Durante o governo Rodrigues Alves e a campanha sanitária de Oswaldo Cruz."
+  },
+  {
+    "id": "kg_f4_08",
+    "phase": 4,
+    "category": "BIOLOGIA",
+    "text": "Qual cientista obteve em 1952 a célebre 'Fotografia 51', decisiva para desvendar a estrutura em dupla hélice do DNA?",
+    "options": [
+      "Rosalind Franklin",
+      "Barbara McClintock",
+      "Gertrude Elion",
+      "Dorothy Hodgkin"
+    ],
+    "correctIndex": 0,
+    "hint": "Química britânica especialista em difração de raios X."
+  },
+  {
+    "id": "kg_f4_09",
+    "phase": 4,
+    "category": "MATEMÁTICA",
+    "text": "Pela fórmula de Euler para poliedros convexos (V − A + F), qual é sempre o resultado da relação entre vértices, arestas e faces?",
+    "options": [
+      "0",
+      "1",
+      "2",
+      "3"
+    ],
+    "correctIndex": 2,
+    "hint": "Exemplo no cubo: 8 vértices − 12 arestas + 6 faces."
+  },
+  {
+    "id": "kg_f4_10",
+    "phase": 4,
+    "category": "ASTRONOMIA",
+    "text": "Qual planeta do Sistema Solar leva mais tempo para girar sobre o próprio eixo do que para completar uma órbita em torno do Sol?",
+    "options": [
+      "Netuno",
+      "Vênus",
+      "Mercúrio",
+      "Urano"
+    ],
+    "correctIndex": 1,
+    "hint": "Seu dia sideral dura cerca de 243 dias terrestres, enquanto seu ano dura cerca de 225."
+  },
+  {
+    "id": "kg_f4_11",
+    "phase": 4,
+    "category": "HISTÓRIA DA ARTE",
+    "text": "Em qual cidade italiana encontra-se o mural 'A Última Ceia', de Leonardo da Vinci?",
+    "options": [
+      "Roma",
+      "Milão",
+      "Florença",
+      "Turim"
+    ],
+    "correctIndex": 1,
+    "hint": "Pintado no refeitório do Convento de Santa Maria delle Grazie."
+  },
+  {
+    "id": "kg_f4_12",
+    "phase": 4,
+    "category": "GEOGRAFIA MUNDIAL",
+    "text": "Qual é a capital do Butão, país situado no leste do Himalaia?",
+    "options": [
+      "Thimphu",
+      "Katmandu",
+      "Daca",
+      "Colombo"
+    ],
+    "correctIndex": 0,
+    "hint": "Katmandu é do Nepal, Daca é de Bangladesh e Colombo é do Sri Lanka."
+  },
+  {
+    "id": "kg_f4_13",
+    "phase": 4,
+    "category": "HISTÓRIA ANTIGA",
+    "text": "Qual imperador romano ordenou a construção da muralha defensiva erguida a partir de 122 d.C. no norte da Britânia?",
+    "options": [
+      "Trajano",
+      "Adriano",
+      "Marco Aurélio",
+      "Nero"
+    ],
+    "correctIndex": 1,
+    "hint": "Marcava o limite setentrional do Império Romano na ilha da Grã-Bretanha."
+  },
+  {
+    "id": "kg_f4_14",
+    "phase": 4,
+    "category": "QUÍMICA",
+    "text": "Qual elemento químico possui o número atômico 79 na tabela periódica?",
+    "options": [
+      "Ouro (Au)",
+      "Prata (Ag)",
+      "Mercúrio (Hg)",
+      "Platina (Pt)"
+    ],
+    "correctIndex": 0,
+    "hint": "Fica exatamente entre a platina (78) e o mercúrio (80)."
+  },
+  {
+    "id": "kg_f4_15",
+    "phase": 4,
+    "category": "MÚSICA CLÁSSICA",
+    "text": "Qual compositor veneziano criou a série de concertos para violino 'As Quatro Estações'?",
+    "options": [
+      "Niccolò Paganini",
+      "Antonio Vivaldi",
+      "Gioachino Rossini",
+      "Giuseppe Verdi"
+    ],
+    "correctIndex": 1,
+    "hint": "Obra-prima do período barroco publicada em 1725."
+  },
+  {
+    "id": "kg_f4_16",
+    "phase": 4,
+    "category": "GEOGRAFIA DO BRASIL",
+    "text": "Qual estado brasileiro possui o maior número de municípios (853)?",
+    "options": [
+      "Rio Grande do Sul",
+      "Bahia",
+      "São Paulo",
+      "Minas Gerais"
+    ],
+    "correctIndex": 3,
+    "hint": "Supera São Paulo (645), Rio Grande do Sul (497) e Bahia (417)."
+  },
+  {
+    "id": "kg_f4_17",
+    "phase": 4,
+    "category": "HISTÓRIA MUNDIAL",
+    "text": "Qual navegador português iniciou em 1519 a primeira expedição de circum-navegação da Terra, concluída por Juan Sebastián Elcano em 1522?",
+    "options": [
+      "Bartolomeu Dias",
+      "Vasco da Gama",
+      "Cristóvão Colombo",
+      "Fernão de Magalhães"
+    ],
+    "correctIndex": 3,
+    "hint": "Dá nome ao estreito no extremo sul da América do Sul."
+  },
+  {
+    "id": "kg_f4_18",
+    "phase": 4,
+    "category": "HISTÓRIA DA CIÊNCIA",
+    "text": "Qual astrônomo polonês publicou em 1543 'De revolutionibus orbium coelestium', defendendo o heliocentrismo?",
+    "options": [
+      "Nicolau Copérnico",
+      "Johannes Kepler",
+      "Giordano Bruno",
+      "Tycho Brahe"
+    ],
+    "correctIndex": 0,
+    "hint": "Propôs que a Terra e os demais planetas giram em torno do Sol."
+  },
+  {
+    "id": "kg_f4_19",
+    "phase": 4,
+    "category": "LITERATURA",
+    "text": "Quem escreveu o romance russo 'Crime e Castigo' (1866)?",
+    "options": [
+      "Nikolai Gógol",
+      "Anton Tchekhov",
+      "Fiódor Dostoiévski",
+      "Liev Tolstói"
+    ],
+    "correctIndex": 2,
+    "hint": "A história acompanha o ex-estudante Raskólnikov em São Petersburgo."
+  },
+  {
+    "id": "kg_f4_20",
+    "phase": 4,
+    "category": "BIOLOGIA",
+    "text": "Em qual fase da mitose os cromossomos se alinham no plano equatorial (centro) da célula?",
+    "options": [
+      "Prófase",
+      "Telófase",
+      "Metáfase",
+      "Anáfase"
+    ],
+    "correctIndex": 2,
+    "hint": "Ocorre logo antes da separação das cromátides-irmãs na anáfase."
+  }
+]
