@@ -82,17 +82,29 @@
     modalName.classList.add("open");
   });
 
-  document.getElementById("input-player-photo").addEventListener("change", async (e) => {
+  const galleryInput = document.getElementById("input-player-photo");
+  const cameraInput = document.getElementById("input-player-camera");
+
+  document.getElementById("btn-pick-gallery").addEventListener("click", () => {
+    if (galleryInput) { galleryInput.value = ""; galleryInput.click(); }
+  });
+  document.getElementById("btn-pick-camera").addEventListener("click", () => {
+    if (cameraInput) { cameraInput.value = ""; cameraInput.click(); }
+  });
+
+  async function handlePhotoSelection(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     try {
       draftAvatarUrl = await U.compressImageFileToDataUrl(file, 240, 0.82);
       updateAvatarPreview(draftAvatarUrl);
-      U.showToast("Foto carregada! Clique em SALVAR.", "info", 2000);
+      U.showToast("Foto pronta! Clique em SALVAR.", "info", 2200);
     } catch (err) {
       U.showToast(err.message || "Erro ao carregar foto.", "danger");
     }
-  });
+  }
+  galleryInput.addEventListener("change", handlePhotoSelection);
+  cameraInput.addEventListener("change", handlePhotoSelection);
 
   document.getElementById("btn-remove-photo").addEventListener("click", () => {
     draftAvatarUrl = null;

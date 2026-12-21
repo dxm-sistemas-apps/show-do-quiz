@@ -1597,19 +1597,24 @@
 
   ["p1", "p2"].forEach((s) => {
     const inp = document.getElementById(`cfg-${s}-photo`);
-    if (inp) {
-      inp.addEventListener("change", async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        try {
-          const dataUrl = await U.compressImageFileToDataUrl(file, 240, 0.82);
-          await sync.updatePlayer(s, { avatarUrl: dataUrl });
-          U.showToast(`Foto de ${s.toUpperCase()} salva!`, "success");
-        } catch (err) {
-          U.showToast(err.message || "Erro ao enviar foto.", "danger");
-        }
-      });
-    }
+    const cam = document.getElementById(`cfg-${s}-camera`);
+    const btnGal = document.getElementById(`btn-cfg-${s}-gallery`);
+    const btnCam = document.getElementById(`btn-cfg-${s}-camera`);
+    if (btnGal && inp) btnGal.addEventListener("click", () => { inp.value = ""; inp.click(); });
+    if (btnCam && cam) btnCam.addEventListener("click", () => { cam.value = ""; cam.click(); });
+    const onSelect = async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const dataUrl = await U.compressImageFileToDataUrl(file, 240, 0.82);
+        await sync.updatePlayer(s, { avatarUrl: dataUrl });
+        U.showToast(`Foto de ${s.toUpperCase()} salva!`, "success");
+      } catch (err) {
+        U.showToast(err.message || "Erro ao enviar foto.", "danger");
+      }
+    };
+    if (inp) inp.addEventListener("change", onSelect);
+    if (cam) cam.addEventListener("change", onSelect);
     const clr = document.getElementById(`btn-clear-${s}-photo`);
     if (clr) {
       clr.addEventListener("click", async () => {
