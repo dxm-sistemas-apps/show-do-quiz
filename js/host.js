@@ -687,8 +687,11 @@
       return `
         <div class="card-soft" style="border-color:${slot === "p1" ? "rgba(56,189,248,0.55)" : "rgba(245,158,11,0.55)"};">
           <div class="flex items-center justify-between gap-1">
-            <span class="fw-800" style="font-size:0.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-              <span class="online-dot ${online ? "on" : ""}"></span> ${U.escapeHtml(p.name)}
+            <span class="flex items-center gap-1 fw-800" style="font-size:0.76rem;min-width:0;">
+              ${U.renderAvatarHtml(p, slot, 28)}
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                <span class="online-dot ${online ? "on" : ""}"></span> ${U.escapeHtml(p.name)}
+              </span>
             </span>
             <span class="badge ${snap.isMillion ? "badge-danger" : "badge-muted"}" style="font-size:0.56rem;">F${snap.phase}•N${Math.min(16, p.levelIndex + 1)}</span>
           </div>
@@ -1062,8 +1065,11 @@
       ${expanded ? "" : `<div class="phone-notch"></div>`}
       <div class="phone-screen" style="${expanded ? "min-height:auto;font-size:0.84rem;" : ""}">
         <div class="flex items-center justify-between gap-1">
-          <div class="fw-800" style="font-size:${expanded ? "0.86rem" : "0.68rem"};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-            <span class="online-dot ${online ? "on" : ""}"></span> ${U.escapeHtml(p.name)}
+          <div class="flex items-center gap-1 fw-800" style="font-size:${expanded ? "0.86rem" : "0.68rem"};min-width:0;">
+            ${U.renderAvatarHtml(p, slot, expanded ? 34 : 24)}
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+              <span class="online-dot ${online ? "on" : ""}"></span> ${U.escapeHtml(p.name)}
+            </span>
           </div>
           ${expanded ? "" : `<button type="button" class="mini-pill" style="cursor:pointer;color:#fde047;border-color:#fbbf24;" onclick="window.__zoomMirror('${slot}')">⤢ AMPLIAR</button>`}
         </div>
@@ -1558,6 +1564,32 @@
     await sync.updatePlayer("p1", { name: p1Name });
     await sync.updatePlayer("p2", { name: p2Name });
     U.showToast("Configurações salvas!", "success");
+  });
+
+  ["p1", "p2"].forEach((s) => {
+    const inp = document.getElementById(`cfg-${s}-photo`);
+    if (inp) {
+      inp.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const dataUrl = await U.compressImageFileToDataUrl(file, 240, 0.82);
+          await sync.updatePlayer(s, { avatarUrl: dataUrl });
+          U.showToast(`Foto de ${s.toUpperCase()} salva!`, "success");
+        } catch (err) {
+          U.showToast(err.message || "Erro ao enviar foto.", "danger");
+        }
+      });
+    }
+    const clr = document.getElementById(`btn-clear-${s}-photo`);
+    if (clr) {
+      clr.addEventListener("click", async () => {
+        await sync.updatePlayer(s, { avatarUrl: null });
+        const f = document.getElementById(`cfg-${s}-photo`);
+        if (f) f.value = "";
+        U.showToast(`Foto de ${s.toUpperCase()} removida.`, "info");
+      });
+    }
   });
 
   async function resetMatch() {

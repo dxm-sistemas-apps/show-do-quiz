@@ -179,9 +179,12 @@
     el.className = `tv-player-card ${slot}` + (snap.isMillion && !isFin ? " is-million" : "");
     el.innerHTML = `
       <div class="tv-player-top">
-        <div class="tv-player-name">
-          <span class="online-dot ${online ? "on" : ""}"></span>
-          <span style="color:${slot === "p1" ? "#7dd3fc" : "#fde047"};">${slot.toUpperCase()}</span> — ${U.escapeHtml(p.name)}
+        <div class="flex items-center gap-2 tv-player-name">
+          ${U.renderAvatarHtml(p, slot, 44, "tv-avatar")}
+          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            <span class="online-dot ${online ? "on" : ""}"></span>
+            <span style="color:${slot === "p1" ? "#7dd3fc" : "#fde047"};">${slot.toUpperCase()}</span> — ${U.escapeHtml(p.name)}
+          </span>
         </div>
         <div class="flex items-center gap-1" style="flex-shrink:0;">
           <span class="badge ${snap.isMillion && !isFin ? "badge-danger" : "badge-gold"}">

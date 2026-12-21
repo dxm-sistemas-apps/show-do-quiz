@@ -59,18 +59,54 @@
     }
   });
 
-  // Editar nome
+  // Editar nome e foto
   const modalName = document.getElementById("modal-name");
+  let draftAvatarUrl = null;
+
+  function updateAvatarPreview(url) {
+    const box = document.getElementById("avatar-preview-box");
+    if (!box) return;
+    if (url && /^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(url)) {
+      box.innerHTML = `<img src="${U.escapeHtml(url)}" alt="Foto" />`;
+    } else {
+      box.innerHTML = `<span class="fw-800 text-gold">${slot.toUpperCase()}</span>`;
+    }
+  }
+
   document.getElementById("btn-edit-name").addEventListener("click", () => {
     document.getElementById("input-player-name").value = (me && me.name) || slot.toUpperCase();
+    draftAvatarUrl = (me && me.avatarUrl) || null;
+    const fileInput = document.getElementById("input-player-photo");
+    if (fileInput) fileInput.value = "";
+    updateAvatarPreview(draftAvatarUrl);
     modalName.classList.add("open");
   });
+
+  document.getElementById("input-player-photo").addEventListener("change", async (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      draftAvatarUrl = await U.compressImageFileToDataUrl(file, 240, 0.82);
+      updateAvatarPreview(draftAvatarUrl);
+      U.showToast("Foto carregada! Clique em SALVAR.", "info", 2000);
+    } catch (err) {
+      U.showToast(err.message || "Erro ao carregar foto.", "danger");
+    }
+  });
+
+  document.getElementById("btn-remove-photo").addEventListener("click", () => {
+    draftAvatarUrl = null;
+    const fileInput = document.getElementById("input-player-photo");
+    if (fileInput) fileInput.value = "";
+    updateAvatarPreview(null);
+  });
+
   document.getElementById("btn-cancel-name").addEventListener("click", () => modalName.classList.remove("open"));
   document.getElementById("btn-save-name").addEventListener("click", async () => {
     const newName = document.getElementById("input-player-name").value.trim().toUpperCase() || (slot === "p1" ? "PARTICIPANTE 1" : "PARTICIPANTE 2");
-    await sync.updatePlayer(slot, { name: newName });
+    await sync.updatePlayer(slot, { name: newName, avatarUrl: draftAvatarUrl || null });
     modalName.classList.remove("open");
-    U.showToast("Nome atualizado!", "success");
+    U.showToast("Perfil atualizado!", "success");
   });
 
   function getMyQuestion() {
@@ -281,7 +317,11 @@
     const stats = U.getPlayerStats(me, room);
     const isTimeUp = room.status === "question_active" && getRemainingSec() <= 0;
 
-    // Header
+    // Header + Foto
+    const topBadge = document.getElementById("p-top-badge");
+    if (topBadge && me.avatarUrl && /^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(me.avatarUrl)) {
+      topBadge.outerHTML = U.renderAvatarHtml(me, slot, 34, "").replace('class="player-avatar ', 'id="p-top-badge" class="player-avatar ');
+    }
     document.getElementById("p-top-name").textContent = me.name;
     document.getElementById("p-top-phase").textContent = snap.isWinner
       ? "CAMPEÃO • 16/16"

@@ -201,6 +201,53 @@ window.QuizUtils = {
       `</div>`;
   },
 
+  renderAvatarHtml(player, slot, sizePx = 42, extraClass = "") {
+    const s = slot === "p2" ? "p2" : "p1";
+    const fallback = s === "p1" ? "P1" : "P2";
+    const url = player && typeof player.avatarUrl === "string" && player.avatarUrl.trim() ? player.avatarUrl.trim() : "";
+    const safeUrl = url && (/^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(url)) ? this.escapeHtml(url) : "";
+    const style = `width:${sizePx}px;height:${sizePx}px;`;
+    if (safeUrl) {
+      return `<span class="player-avatar ${s} ${extraClass}" style="${style}"><img src="${safeUrl}" alt="${this.escapeHtml((player && player.name) || fallback)}" loading="lazy" onerror="this.parentElement.classList.add('is-fallback');this.remove();" /></span>`;
+    }
+    return `<span class="player-avatar ${s} is-fallback ${extraClass}" style="${style}">${fallback}</span>`;
+  },
+
+  compressImageFileToDataUrl(file, maxSize = 240, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type || !file.type.startsWith("image/")) {
+        reject(new Error("Selecione um arquivo de imagem (JPG, PNG ou WebP)."));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Falha ao ler a imagem."));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("Imagem inválida ou corrompida."));
+        img.onload = () => {
+          const w = img.width || maxSize;
+          const h = img.height || maxSize;
+          const scale = Math.min(1, maxSize / Math.max(w, h));
+          const cw = Math.max(1, Math.round(w * scale));
+          const ch = Math.max(1, Math.round(h * scale));
+          const canvas = document.createElement("canvas");
+          canvas.width = cw;
+          canvas.height = ch;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, cw, ch);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          if (dataUrl.length > 260000) {
+            resolve(canvas.toDataURL("image/jpeg", 0.65));
+          } else {
+            resolve(dataUrl);
+          }
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
+  },
+
   phaseMeta(phaseId) {
     return window.QUIZ_CONFIG.PHASES.find(p => p.id === Number(phaseId)) || window.QUIZ_CONFIG.PHASES[0];
   },

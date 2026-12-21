@@ -99,6 +99,7 @@ window.createDefaultPlayer = function (slot, name, skips) {
   return {
     slot,
     name: name || (slot === "p1" ? "PARTICIPANTE 1" : "PARTICIPANTE 2"),
+    avatarUrl: null,
     connected: false,
     lastSeen: 0,
     levelIndex: 0,
