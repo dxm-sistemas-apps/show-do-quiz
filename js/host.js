@@ -29,6 +29,12 @@
   let processingActions = new Set();
   let timerInterval = null;
   let initializedSeed = false;
+  let questionsLoaded = false;
+  let masterLoaded = false;
+  let masterBank = null; // { meta: { exists, count, savedAt, version, signature }, questions: [] }
+  let selectedQuestionIds = new Set();
+  let studyMeta = null;
+  let studyFormInitialized = false;
   let lastPlayerSig = { p1: "", p2: "" };
   let zoomSlot = null;
   let timeUpAlertedRoundId = null;
@@ -133,6 +139,18 @@
   document.getElementById("open-tv").href = linkTV;
   document.getElementById("wa-tv").href = `https://wa.me/?text=${encodeURIComponent("Telão / TV do Show do Quiz (Sala " + roomCode + " — sem spoilers): " + linkTV)}`;
   document.getElementById("copy-tv").addEventListener("click", async () => { await U.copyText(linkTV); U.showToast("Link do Telão/TV copiado!", "success"); });
+  const linkStudy = `${baseUrl}estudo.html`;
+  document.getElementById("link-study").textContent = linkStudy;
+  document.getElementById("open-study").href = linkStudy;
+  document.getElementById("copy-study").addEventListener("click", async () => { await U.copyText(linkStudy); U.showToast("Link da Área de Estudo copiado!", "success"); });
+  function updateStudyWhatsAppLink() {
+    const parts = ["📚 Área de Estudo do Show do Quiz:"];
+    if (studyMeta && studyMeta.deadlineMs > 0) parts.push(`Disponível até ${U.formatDateTimeBR(studyMeta.deadlineMs)}.`);
+    if (studyMeta && studyMeta.gameDateMs > 0) parts.push(`Dia do jogo: ${U.formatDateTimeBR(studyMeta.gameDateMs)}.`);
+    parts.push(linkStudy);
+    document.getElementById("wa-study").href = `https://wa.me/?text=${encodeURIComponent(parts.join(" "))}`;
+  }
+  updateStudyWhatsAppLink();
 
   // ---------------- NAVEGAÇÃO INFERIOR ----------------
   document.querySelectorAll(".nav-item").forEach((btn) => {
@@ -147,6 +165,7 @@
         renderMirrors();
       }
       if (activeTab === "questions") renderQuestions();
+      if (activeTab === "study") { fillStudyFormIfNeeded(); renderStudyTab(); }
       if (activeTab === "settings") fillSettingsForm();
     });
   });
@@ -187,20 +206,74 @@
     });
   });
 
+  sync.subscribeStudyMeta((data) => {
+    studyMeta = data;
+    if (!studyFormInitialized) fillStudyFormIfNeeded();
+    renderStudyTab();
+    updateStudyWhatsAppLink();
+  });
+
+  // Carrega o Banco Oficial do App (gravado pelo usuário) antes de decidir o seed inicial
+  (async function initMasterBank() {
+    try {
+      masterBank = await sync.getMasterBank();
+    } catch {
+      masterBank = null;
+    } finally {
+      masterLoaded = true;
+      renderMasterBankCard();
+      maybeSeedQuestions();
+    }
+  })();
+
   sync.subscribeQuestions((list) => {
     questions = list || [];
+    questionsLoaded = true;
+    // Remove IDs selecionados que já não existem
+    const liveIds = new Set(questions.map((q) => q.id));
+    Array.from(selectedQuestionIds).forEach((id) => { if (!liveIds.has(id)) selectedQuestionIds.delete(id); });
     renderQuestions();
+    renderMasterBankCard();
+    renderStudyTab();
     renderDrawPlan();
     maybeSeedQuestions();
   });
 
+  function computeBankSignature(list) { return U.computeBankSignature(list); }
+
+  function pruneUsedIds(validList) {
+    const validIds = new Set((validList || []).map((q) => q.id));
+    const currUsed = Array.isArray(room && room.usedQuestionIds) ? room.usedQuestionIds : [];
+    return currUsed.filter((id) => validIds.has(id));
+  }
+
   async function maybeSeedQuestions() {
-    if (!room || initializedSeed) return;
-    if (!room.initializedQuestions && questions.length === 0 && Array.isArray(window.SAMPLE_QUESTIONS)) {
+    // Aguarda sala, perguntas da sala e Banco Oficial carregarem para nunca sobrescrever nem misturar!
+    if (!room || !questionsLoaded || !masterLoaded || initializedSeed) return;
+    if (room.initializedQuestions) return;
+
+    if (questions.length > 0) {
       initializedSeed = true;
-      await sync.bulkSaveQuestions(window.SAMPLE_QUESTIONS);
       await sync.updateRoom({ initializedQuestions: true });
-      U.showToast("40 perguntas de exemplo carregadas!", "success");
+      return;
+    }
+
+    initializedSeed = true;
+    if (masterBank && masterBank.meta && masterBank.meta.exists) {
+      const mList = Array.isArray(masterBank.questions) ? masterBank.questions : [];
+      if (mList.length > 0) {
+        await sync.replaceRoomQuestions(mList);
+      }
+      await sync.updateRoom({
+        initializedQuestions: true,
+        loadedFromMasterVersion: masterBank.meta.version || 0,
+        usedQuestionIds: []
+      });
+      U.showToast(`Banco Oficial do App carregado (${mList.length} perguntas)!`, "success", 3500);
+    } else if (Array.isArray(window.SAMPLE_QUESTIONS) && window.SAMPLE_QUESTIONS.length > 0) {
+      await sync.bulkSaveQuestions(window.SAMPLE_QUESTIONS);
+      await sync.updateRoom({ initializedQuestions: true, usedQuestionIds: [] });
+      U.showToast(`${window.SAMPLE_QUESTIONS.length} perguntas padrão carregadas!`, "success");
     }
   }
 
@@ -894,6 +967,17 @@
       alarmBar.classList.add("hidden");
       Sound.stopVirtualAlarm();
     }
+
+    // Atualiza cronômetro da Área de Estudo quando visível
+    if (activeTab === "study" && studyMeta && studyMeta.enabled && studyMeta.hasPack && studyMeta.deadlineMs > 0) {
+      const sDiff = studyMeta.deadlineMs - Date.now();
+      const sEl = document.getElementById("host-study-countdown");
+      if (sEl) sEl.textContent = sDiff > 0 ? U.formatCountdownLong(sDiff) : "ENCERRADO";
+      if (sDiff <= 0 && !sEl.dataset.lockedOnce) {
+        sEl.dataset.lockedOnce = "1";
+        renderStudyTab();
+      }
+    }
   }
 
   // ---------------- ESPELHOS AO VIVO ----------------
@@ -1035,10 +1119,11 @@
     renderQuestions();
   });
 
-  function renderQuestions() {
-    const usedSet = new Set((room && room.usedQuestionIds) || []);
-    document.getElementById("q-total-badge").textContent = `${questions.length} PERGUNTA${questions.length === 1 ? "" : "S"}`;
+  const sampleCount = Array.isArray(window.SAMPLE_QUESTIONS) ? window.SAMPLE_QUESTIONS.length : 0;
+  const seedBtnEl = document.getElementById("btn-seed-samples");
+  if (seedBtnEl) seedBtnEl.textContent = `✨ +${sampleCount} PADRÃO`;
 
+  function getFilteredQuestions() {
     let filtered = questions.slice();
     if (qFilterPhase > 0) filtered = filtered.filter((q) => Number(q.phase) === qFilterPhase);
     if (qSearchTerm) {
@@ -1048,27 +1133,96 @@
         (q.options || []).some((o) => String(o).toLowerCase().includes(qSearchTerm))
       );
     }
+    return filtered;
+  }
 
+  function updateBulkBar() {
+    const n = selectedQuestionIds.size;
+    const btnDel = document.getElementById("btn-delete-selected");
+    const btnClr = document.getElementById("btn-clear-selection");
+    if (btnDel) {
+      btnDel.classList.toggle("hidden", n === 0);
+      btnDel.textContent = `🗑️ EXCLUIR (${n})`;
+    }
+    if (btnClr) btnClr.classList.toggle("hidden", n === 0);
+  }
+
+  function renderMasterBankCard() {
+    const card = document.getElementById("master-bank-card");
+    const badge = document.getElementById("master-bank-badge");
+    const statusEl = document.getElementById("master-bank-status");
+    const countsEl = document.getElementById("q-phase-counts");
+    const btnLoad = document.getElementById("btn-load-master");
+    const btnClear = document.getElementById("btn-clear-master");
+    if (!card || !badge || !statusEl || !countsEl) return;
+
+    const phCounts = [1, 2, 3, 4].map((ph) => questions.filter((q) => Number(q.phase) === ph).length);
+    countsEl.innerHTML = phCounts.map((cnt, i) => `
+      <div class="phase-count-pill ${cnt === 0 ? "empty" : ""}">
+        <span>FASE ${i + 1}</span>
+        <strong>${cnt}</strong>
+      </div>
+    `).join("");
+
+    const hasMaster = Boolean(masterBank && masterBank.meta && masterBank.meta.exists);
+    if (btnLoad) btnLoad.disabled = !hasMaster;
+    if (btnClear) btnClear.disabled = !hasMaster;
+
+    if (!hasMaster) {
+      card.className = "card master-bank-card unset mb-2";
+      badge.className = "badge badge-info";
+      badge.textContent = "NÃO GRAVADO";
+      statusEl.innerHTML = `Atualmente o app carrega as <strong>${sampleCount} perguntas padrão</strong> do arquivo <code>sample-questions.js</code> em salas novas. Faça upload, junte com as padrão, exclua o que não quiser e clique em <strong>GRAVAR ESTAS PERGUNTAS NO APP</strong>.`;
+      return;
+    }
+
+    const currSig = computeBankSignature(questions);
+    const savedSig = masterBank.meta.signature || "";
+    const savedCount = masterBank.meta.count || (masterBank.questions || []).length;
+    const savedDate = masterBank.meta.savedAt ? new Date(masterBank.meta.savedAt).toLocaleString("pt-BR") : "";
+
+    if (currSig === savedSig) {
+      card.className = "card master-bank-card mb-2";
+      badge.className = "badge badge-success";
+      badge.textContent = "✓ GRAVADO NO APP";
+      statusEl.innerHTML = `<strong>Somente estas ${savedCount} perguntas</strong> serão carregadas ao iniciar o app ou abrir novas salas${savedDate ? ` (gravado em ${U.escapeHtml(savedDate)})` : ""}.`;
+    } else {
+      card.className = "card master-bank-card dirty mb-2";
+      badge.className = "badge badge-warn";
+      badge.textContent = "ALTERAÇÕES PENDENTES";
+      statusEl.innerHTML = `Lista atual: <strong>${questions.length}</strong> pergunta(s) • Gravado no app: <strong>${savedCount}</strong>. Clique em <strong>GRAVAR ESTAS PERGUNTAS NO APP</strong> para atualizar o que será carregado ao iniciar.`;
+    }
+  }
+
+  function renderQuestions() {
+    const usedSet = new Set((room && room.usedQuestionIds) || []);
+    document.getElementById("q-total-badge").textContent = `${questions.length} PERGUNTA${questions.length === 1 ? "" : "S"}`;
+
+    const filtered = getFilteredQuestions();
     const container = document.getElementById("q-list-container");
     if (filtered.length === 0) {
       container.innerHTML = `<div class="text-center text-dim" style="padding:20px;">Nenhuma pergunta encontrada neste filtro.</div>`;
+      updateBulkBar();
       return;
     }
 
     container.innerHTML = filtered.map((q) => {
       const isUsed = usedSet.has(q.id);
+      const isSel = selectedQuestionIds.has(q.id);
       const pm = U.phaseMeta(q.phase);
+      const safeId = U.escapeHtml(q.id);
       return `
-        <div class="q-item ${isUsed ? "used" : ""}">
+        <div class="q-item ${isUsed ? "used" : ""} ${isSel ? "selected-del" : ""}">
           <div class="flex items-center justify-between gap-1 flex-wrap">
             <div class="flex gap-1 items-center">
+              <input type="checkbox" class="q-select-check" data-qid="${safeId}" ${isSel ? "checked" : ""} aria-label="Selecionar pergunta" />
               <span class="badge badge-gold">${pm.name}</span>
               <span class="badge badge-muted">${U.escapeHtml(q.category || "GERAL")}</span>
               ${isUsed ? `<span class="badge badge-warn">JÁ USADA</span>` : ""}
             </div>
             <div class="flex gap-1">
-              <button type="button" class="btn btn-secondary btn-sm" style="min-height:30px;padding:4px 8px;" onclick="window.__editQ('${U.escapeHtml(q.id)}')">✏️</button>
-              <button type="button" class="btn btn-danger btn-sm" style="min-height:30px;padding:4px 8px;" onclick="window.__delQ('${U.escapeHtml(q.id)}')">🗑️</button>
+              <button type="button" class="btn btn-secondary btn-sm" style="min-height:30px;padding:4px 8px;" onclick="window.__editQ('${safeId}')">✏️</button>
+              <button type="button" class="btn btn-danger btn-sm" style="min-height:30px;padding:4px 8px;" onclick="window.__delQ('${safeId}')">🗑️</button>
             </div>
           </div>
           <div class="fw-800 mt-1" style="font-size:0.86rem;">${U.escapeHtml(q.text)}</div>
@@ -1083,7 +1237,150 @@
         </div>
       `;
     }).join("");
+
+    container.querySelectorAll(".q-select-check").forEach((chk) => {
+      chk.addEventListener("change", (e) => {
+        const qid = e.target.dataset.qid;
+        if (e.target.checked) selectedQuestionIds.add(qid);
+        else selectedQuestionIds.delete(qid);
+        e.target.closest(".q-item").classList.toggle("selected-del", e.target.checked);
+        updateBulkBar();
+      });
+    });
+    updateBulkBar();
   }
+
+  // Botões do Banco Oficial do App
+  document.getElementById("btn-save-master").addEventListener("click", async () => {
+    if (questions.length === 0) {
+      U.showToast("Adicione pelo menos 1 pergunta antes de gravar no app!", "danger");
+      return;
+    }
+    const phCounts = [1, 2, 3, 4].map((ph) => questions.filter((q) => Number(q.phase) === ph).length);
+    const emptyPhases = phCounts.map((c, i) => (c === 0 ? `Fase ${i + 1}` : null)).filter(Boolean);
+    const warnEmpty = emptyPhases.length > 0
+      ? `<br/><br/><span style="color:#fca5a5;"><strong>Atenção:</strong> ${emptyPhases.join(", ")} está(ão) sem perguntas!</span>`
+      : "";
+
+    const ok = await U.confirmDialog({
+      title: "💾 GRAVAR BANCO NO APP?",
+      message: `As <strong>${questions.length} perguntas atuais</strong> (F1: ${phCounts[0]} • F2: ${phCounts[1]} • F3: ${phCounts[2]} • F4: ${phCounts[3]}) serão gravadas como o <strong>Banco Oficial do App</strong>.<br/><br/>Ao iniciar o app ou criar novas salas, <strong>somente estas perguntas</strong> serão carregadas (substituindo as padrão anteriores).${warnEmpty}`,
+      confirmText: "GRAVAR AGORA"
+    });
+    if (!ok) return;
+
+    const btn = document.getElementById("btn-save-master");
+    btn.disabled = true;
+    const prevTxt = btn.textContent;
+    btn.textContent = "⏳ GRAVANDO...";
+    try {
+      const cleanList = questions.map(({ id, phase, category, text, options, correctIndex, hint, createdAt }) => ({
+        id, phase: Number(phase), category: category || "GERAL", text, options: options.slice(0, 4), correctIndex: Number(correctIndex), hint: hint || "", createdAt: createdAt || new Date().toISOString()
+      }));
+      const sig = computeBankSignature(cleanList);
+      masterBank = await sync.saveMasterBank(cleanList, sig);
+      await sync.updateRoom({
+        initializedQuestions: true,
+        loadedFromMasterVersion: masterBank.meta.version,
+        usedQuestionIds: pruneUsedIds(cleanList)
+      });
+      renderMasterBankCard();
+      if (studyMeta && studyMeta.enabled && studyMeta.hasPack && studyMeta.signature !== sig) {
+        U.showToast(`Banco Oficial gravado (${cleanList.length})! Atualize também a aba ESTUDO se quiser refletir lá.`, "success", 4800);
+      } else {
+        U.showToast(`Banco Oficial gravado com ${cleanList.length} perguntas!`, "success", 4000);
+      }
+    } catch (err) {
+      console.error("[saveMasterBank]", err);
+      U.showToast("Erro ao gravar Banco Oficial: " + (err.message || err), "danger", 4500);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prevTxt;
+    }
+  });
+
+  document.getElementById("btn-load-master").addEventListener("click", async () => {
+    if (!masterBank || !masterBank.meta || !masterBank.meta.exists) return;
+    const count = (masterBank.questions || []).length;
+    const ok = await U.confirmDialog({
+      title: "♻️ CARREGAR BANCO GRAVADO?",
+      message: `As perguntas desta sala serão <strong>substituídas</strong> pelas <strong>${count} perguntas</strong> do Banco Oficial gravado no app.`,
+      confirmText: "CARREGAR",
+      danger: true
+    });
+    if (!ok) return;
+    await sync.replaceRoomQuestions(masterBank.questions);
+    await sync.updateRoom({ initializedQuestions: true, usedQuestionIds: [], loadedFromMasterVersion: masterBank.meta.version || 0 });
+    selectedQuestionIds.clear();
+    U.showToast(`Sala atualizada com as ${count} perguntas gravadas!`, "success");
+  });
+
+  document.getElementById("btn-clear-master").addEventListener("click", async () => {
+    const ok = await U.confirmDialog({
+      title: "↩️ VOLTAR AO PADRÃO DO ARQUIVO?",
+      message: `Isso remove o Banco Oficial gravado (novas salas voltarão a carregar as <strong>${sampleCount} perguntas</strong> de <code>js/sample-questions.js</code>).<br/>As perguntas desta sala atual não serão apagadas automaticamente.`,
+      confirmText: "VOLTAR AO PADRÃO",
+      danger: true
+    });
+    if (!ok) return;
+    await sync.clearMasterBank();
+    masterBank = null;
+    renderMasterBankCard();
+    U.showToast("Banco Oficial removido; novas salas usarão sample-questions.js.", "warn", 4000);
+  });
+
+  document.getElementById("btn-download-sample-js").addEventListener("click", () => {
+    if (questions.length === 0) {
+      U.showToast("Não há perguntas para exportar!", "danger");
+      return;
+    }
+    const clean = questions.map(({ id, phase, category, text, options, correctIndex, hint }) => ({
+      id, phase: Number(phase), category: category || "GERAL", text, options: options.slice(0, 4), correctIndex: Number(correctIndex), hint: hint || ""
+    }));
+    const jsOut = [
+      "/**",
+      ` * BANCO PERSONALIZADO DE ${clean.length} PERGUNTAS (GERADO PELO APP)`,
+      " * Substitua o arquivo js/sample-questions.js do projeto por este arquivo",
+      " * para embutir somente estas perguntas diretamente no codigo (GitHub Pages / APK).",
+      " */",
+      `window.SAMPLE_QUESTIONS = ${JSON.stringify(clean, null, 2)};`,
+      ""
+    ].join("\n");
+    const blob = new Blob([jsOut], { type: "application/javascript;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "sample-questions.js";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    U.showToast("sample-questions.js baixado! Substitua em js/sample-questions.js.", "success", 4500);
+  });
+
+  // Seleção e Exclusão em lote
+  document.getElementById("btn-select-filtered").addEventListener("click", () => {
+    getFilteredQuestions().forEach((q) => selectedQuestionIds.add(q.id));
+    renderQuestions();
+  });
+  document.getElementById("btn-clear-selection").addEventListener("click", () => {
+    selectedQuestionIds.clear();
+    renderQuestions();
+  });
+  document.getElementById("btn-delete-selected").addEventListener("click", async () => {
+    const ids = Array.from(selectedQuestionIds);
+    if (ids.length === 0) return;
+    const ok = await U.confirmDialog({
+      title: `EXCLUIR ${ids.length} PERGUNTA(S)?`,
+      message: `As <strong>${ids.length} perguntas selecionadas</strong> serão removidas desta sala.<br/>Depois de terminar a limpeza, clique em <strong>GRAVAR ESTAS PERGUNTAS NO APP</strong>.`,
+      confirmText: "EXCLUIR SELECIONADAS",
+      danger: true
+    });
+    if (!ok) return;
+    await sync.bulkDeleteQuestions(ids);
+    const delSet = new Set(ids);
+    const newUsed = (Array.isArray(room && room.usedQuestionIds) ? room.usedQuestionIds : []).filter((x) => !delSet.has(x));
+    await sync.updateRoom({ initializedQuestions: true, usedQuestionIds: newUsed });
+    selectedQuestionIds.clear();
+    U.showToast(`${ids.length} pergunta(s) excluída(s)!`, "info");
+  });
 
   const modalQ = document.getElementById("modal-question");
   document.getElementById("btn-open-q-modal").addEventListener("click", () => {
@@ -1110,15 +1407,21 @@
   };
 
   window.__delQ = async function (id) {
-    const ok = await U.confirmDialog({
-      title: "EXCLUIR PERGUNTA?",
-      message: "Essa pergunta será removida do banco de perguntas da sala.",
-      confirmText: "EXCLUIR",
-      danger: true
-    });
-    if (!ok) return;
+    const quick = document.getElementById("chk-quick-delete") && document.getElementById("chk-quick-delete").checked;
+    if (!quick) {
+      const ok = await U.confirmDialog({
+        title: "EXCLUIR PERGUNTA?",
+        message: "Essa pergunta será removida da lista da sala.",
+        confirmText: "EXCLUIR",
+        danger: true
+      });
+      if (!ok) return;
+    }
     await sync.deleteQuestion(id);
-    U.showToast("Pergunta excluída!", "info");
+    selectedQuestionIds.delete(id);
+    const newUsed = (Array.isArray(room && room.usedQuestionIds) ? room.usedQuestionIds : []).filter((x) => x !== id);
+    await sync.updateRoom({ initializedQuestions: true, usedQuestionIds: newUsed });
+    U.showToast("Pergunta excluída!", "info", 1800);
   };
 
   document.getElementById("form-question").addEventListener("submit", async (e) => {
@@ -1137,6 +1440,7 @@
       return;
     }
     await sync.saveQuestion(q);
+    await sync.updateRoom({ initializedQuestions: true });
     modalQ.classList.remove("open");
     U.showToast("Pergunta salva com sucesso!", "success");
   });
@@ -1174,10 +1478,19 @@
         });
       });
       if (valid.length === 0) throw new Error("Nenhuma pergunta válida encontrada.");
-      await sync.bulkSaveQuestions(valid);
+      const modeEl = document.querySelector('input[name="import-mode"]:checked');
+      const importMode = modeEl ? modeEl.value : "merge";
+      if (importMode === "replace") {
+        await sync.replaceRoomQuestions(valid);
+        await sync.updateRoom({ initializedQuestions: true, usedQuestionIds: [] });
+        U.showToast(`Lista substituída por ${valid.length} pergunta(s)! Clique em GRAVAR NO APP quando concluir.`, "success", 4000);
+      } else {
+        await sync.bulkSaveQuestions(valid);
+        await sync.updateRoom({ initializedQuestions: true });
+        U.showToast(`${valid.length} pergunta(s) adicionada(s)! Exclua o que não quiser e clique em GRAVAR NO APP.`, "success", 4000);
+      }
       modalImport.classList.remove("open");
       document.getElementById("import-json-text").value = "";
-      U.showToast(`${valid.length} pergunta(s) importada(s)!`, "success");
     } catch (err) {
       U.showToast("Erro no JSON: " + err.message, "danger", 4000);
     }
@@ -1209,7 +1522,7 @@
     if (!Array.isArray(window.SAMPLE_QUESTIONS)) return;
     await sync.bulkSaveQuestions(window.SAMPLE_QUESTIONS);
     await sync.updateRoom({ initializedQuestions: true });
-    U.showToast("40 perguntas padrão adicionadas/atualizadas!", "success");
+    U.showToast(`${window.SAMPLE_QUESTIONS.length} perguntas padrão somadas/atualizadas!`, "success");
   });
 
   // ---------------- CONFIGURAÇÕES ----------------
@@ -1312,4 +1625,203 @@
       `;
     }).join("");
   }
+
+  // ---------------- ABA ESTUDO (PRAZO PRÉ-JOGO) ----------------
+  function fillStudyFormIfNeeded() {
+    const dlInput = document.getElementById("st-cfg-deadline");
+    if (!dlInput) return;
+    studyFormInitialized = true;
+    if (studyMeta && studyMeta.exists) {
+      document.getElementById("st-cfg-enabled").checked = Boolean(studyMeta.enabled);
+      dlInput.value = studyMeta.deadlineMs > 0 ? U.toDatetimeLocalValue(studyMeta.deadlineMs) : "";
+      document.getElementById("st-cfg-gamedate").value = studyMeta.gameDateMs > 0 ? U.toDatetimeLocalValue(studyMeta.gameDateMs) : "";
+      document.getElementById("st-cfg-show-answers").checked = studyMeta.showAnswers !== false;
+      document.getElementById("st-cfg-show-hints").checked = Boolean(studyMeta.showHints);
+      document.getElementById("st-cfg-message").value = studyMeta.message || "";
+    } else if (!dlInput.value) {
+      // Sugestão padrão: +3 dias às 20:00
+      const def = new Date(Date.now() + 3 * 24 * 3600 * 1000);
+      def.setHours(20, 0, 0, 0);
+      dlInput.value = U.toDatetimeLocalValue(def.getTime());
+    }
+  }
+
+  function renderStudyTab() {
+    const card = document.getElementById("host-study-status-card");
+    const badge = document.getElementById("host-study-badge");
+    const txt = document.getElementById("host-study-status-text");
+    const cdRow = document.getElementById("host-study-cd-row");
+    const cdEl = document.getElementById("host-study-countdown");
+    const countPill = document.getElementById("host-study-count-pill");
+    const outWarn = document.getElementById("host-study-outdated-warn");
+    const btnLock = document.getElementById("btn-lock-study");
+    const btnDel = document.getElementById("btn-delete-study");
+    if (!card || !badge || !txt) return;
+
+    const hasPack = Boolean(studyMeta && studyMeta.hasPack);
+    if (btnLock) btnLock.disabled = !hasPack || !(studyMeta && studyMeta.enabled);
+    if (btnDel) btnDel.disabled = !hasPack;
+
+    if (!hasPack) {
+      card.className = "card master-bank-card unset mb-2";
+      badge.className = "badge badge-info";
+      badge.textContent = "NÃO PUBLICADO";
+      txt.innerHTML = "Nenhuma cópia de estudo está publicada. Defina a data/horário limite abaixo e clique em <strong>PUBLICAR / ATUALIZAR ESTUDO</strong> para liberar aos participantes.";
+      cdRow.classList.add("hidden");
+      outWarn.classList.add("hidden");
+      return;
+    }
+
+    const diff = (studyMeta.deadlineMs || 0) - Date.now();
+    const expired = !studyMeta.deadlineMs || diff <= 0;
+    countPill.textContent = `${studyMeta.count || 0} PERGUNTAS`;
+
+    if (!studyMeta.enabled) {
+      card.className = "card master-bank-card dirty mb-2";
+      badge.className = "badge badge-warn";
+      badge.textContent = "⏸️ BLOQUEADO";
+      txt.innerHTML = `Cópia de estudo publicada com <strong>${studyMeta.count || 0} perguntas</strong>, mas o acesso está <strong>bloqueado manualmente</strong>. Participantes não conseguem ver as perguntas.`;
+      cdRow.classList.add("hidden");
+    } else if (expired) {
+      card.className = "card study-lock-card mb-2";
+      badge.className = "badge badge-danger";
+      badge.textContent = "🔒 PRAZO ENCERRADO";
+      txt.innerHTML = `O prazo encerrou em <strong>${U.escapeHtml(U.formatDateTimeBR(studyMeta.deadlineMs))}</strong>. O servidor do Firebase já bloqueou a leitura para os participantes. Você pode usar <strong>Apagar Cópia Estudo</strong> para limpeza total.`;
+      cdRow.classList.add("hidden");
+    } else {
+      card.className = "card master-bank-card mb-2";
+      badge.className = "badge badge-success";
+      badge.textContent = "🟢 ESTUDO LIBERADO";
+      const ansInfo = studyMeta.showAnswers ? "com gabarito" : "sem gabarito";
+      txt.innerHTML = `Disponível até <strong>${U.escapeHtml(U.formatDateTimeBR(studyMeta.deadlineMs))}</strong> (${ansInfo}). Ao zerar, fecha automaticamente no servidor.`;
+      cdRow.classList.remove("hidden");
+      cdEl.textContent = U.formatCountdownLong(diff);
+      delete cdEl.dataset.lockedOnce;
+    }
+
+    const currSig = computeBankSignature(questions);
+    const outdated = Boolean(hasPack && questions.length > 0 && studyMeta.signature && studyMeta.signature !== currSig);
+    outWarn.classList.toggle("hidden", !outdated);
+  }
+
+  document.querySelectorAll("[data-add-hours]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const hrs = Number(btn.dataset.addHours) || 24;
+      const ms = Date.now() + hrs * 3600 * 1000;
+      document.getElementById("st-cfg-deadline").value = U.toDatetimeLocalValue(ms);
+      U.showToast(`Prazo ajustado para +${hrs >= 24 ? (hrs / 24) + " dia(s)" : hrs + " hora"}.`, "info", 1800);
+    });
+  });
+
+  document.getElementById("btn-publish-study").addEventListener("click", async () => {
+    if (questions.length === 0) {
+      U.showToast("Adicione perguntas na aba PERGUNTAS antes de publicar o estudo!", "danger");
+      return;
+    }
+    const enabled = document.getElementById("st-cfg-enabled").checked;
+    const dlRaw = document.getElementById("st-cfg-deadline").value;
+    const gameRaw = document.getElementById("st-cfg-gamedate").value;
+    const showAnswers = document.getElementById("st-cfg-show-answers").checked;
+    const showHints = document.getElementById("st-cfg-show-hints").checked;
+    const message = document.getElementById("st-cfg-message").value.trim();
+
+    if (!dlRaw) {
+      U.showToast("Informe a data e o horário limite para estudo!", "danger");
+      return;
+    }
+    const deadlineMs = new Date(dlRaw).getTime();
+    if (!Number.isFinite(deadlineMs) || deadlineMs <= 0) {
+      U.showToast("Data/horário limite inválido!", "danger");
+      return;
+    }
+    if (enabled && deadlineMs <= Date.now()) {
+      U.showToast("O prazo limite precisa estar no futuro para liberar o estudo!", "danger", 3800);
+      return;
+    }
+    const gameDateMs = gameRaw ? new Date(gameRaw).getTime() : 0;
+
+    const ok = await U.confirmDialog({
+      title: "📢 PUBLICAR ÁREA DE ESTUDO?",
+      message: `Publicar <strong>${questions.length} perguntas</strong> ${showAnswers ? "<strong>COM gabarito</strong>" : "<strong>SEM gabarito</strong>"}?<br/><br/>• Status: <strong>${enabled ? "LIBERADO" : "SALVO (BLOQUEADO)"}</strong><br/>• Prazo limite: <strong>${U.escapeHtml(U.formatDateTimeBR(deadlineMs))}</strong>${gameDateMs > 0 ? `<br/>• Dia do jogo: <strong>${U.escapeHtml(U.formatDateTimeBR(gameDateMs))}</strong>` : ""}`,
+      confirmText: "PUBLICAR AGORA"
+    });
+    if (!ok) return;
+
+    const btn = document.getElementById("btn-publish-study");
+    btn.disabled = true;
+    const prev = btn.textContent;
+    btn.textContent = "⏳ PUBLICANDO...";
+    try {
+      const sig = computeBankSignature(questions);
+      studyMeta = await sync.publishStudyPack({
+        enabled,
+        deadlineMs,
+        gameDateMs: Number.isFinite(gameDateMs) ? gameDateMs : 0,
+        showAnswers,
+        showHints,
+        message,
+        signature: sig
+      }, questions);
+      renderStudyTab();
+      updateStudyWhatsAppLink();
+      U.showToast(
+        enabled
+          ? `Estudo liberado até ${U.formatDateTimeBR(deadlineMs)}!`
+          : "Cópia de estudo salva (bloqueada).",
+        "success",
+        4000
+      );
+    } catch (err) {
+      console.error("[publishStudyPack]", err);
+      U.showToast("Erro ao publicar estudo: " + (err.message || err), "danger", 4500);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prev;
+    }
+  });
+
+  document.getElementById("btn-lock-study").addEventListener("click", async () => {
+    const ok = await U.confirmDialog({
+      title: "🔒 BLOQUEAR ESTUDO AGORA?",
+      message: "O acesso dos participantes será <strong>encerrado imediatamente</strong> em todas as telas abertas (mesmo antes da data limite).",
+      confirmText: "BLOQUEAR AGORA",
+      danger: true
+    });
+    if (!ok) return;
+    await sync.updateStudyMeta({ enabled: false });
+    document.getElementById("st-cfg-enabled").checked = false;
+    U.showToast("Área de estudo bloqueada imediatamente!", "warn");
+  });
+
+  document.getElementById("btn-delete-study").addEventListener("click", async () => {
+    const ok = await U.confirmDialog({
+      title: "🗑️ APAGAR CÓPIA DE ESTUDO?",
+      message: "A cópia das perguntas usada na Área de Estudo será <strong>excluída do servidor</strong>.<br/>Seu Banco Oficial e as perguntas da sala continuam intactos.",
+      confirmText: "APAGAR CÓPIA",
+      danger: true
+    });
+    if (!ok) return;
+    await sync.deleteStudyPack();
+    document.getElementById("st-cfg-enabled").checked = false;
+    U.showToast("Cópia de estudo apagada do servidor!", "info", 3500);
+  });
+
+  document.getElementById("btn-download-empty-sample-js").addEventListener("click", () => {
+    const content = [
+      "/**",
+      " * ARQUIVO VAZIO (MODO SEGURO PARA GITHUB PAGES)",
+      " * Substitua js/sample-questions.js por este arquivo DEPOIS de gravar",
+      " * seu Banco Oficial no Firebase, para que ninguem leia perguntas pela URL.",
+      " */",
+      "window.SAMPLE_QUESTIONS = [];",
+      ""
+    ].join("\n");
+    const blob = new Blob([content], { type: "application/javascript;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "sample-questions.js";
+    a.click();
+    URL.revokeObjectURL(a.href);
+    U.showToast("sample-questions.js vazio baixado!", "success", 3800);
+  });
 })();

@@ -1,5 +1,5 @@
 /**
- * UTILITÁRIOS DE FORMATAÇÃO, SEGURANÇA HTML, PROGRESSO E MODAIS (v3)
+ * UTILITÁRIOS DE FORMATAÇÃO, SEGURANÇA HTML, PROGRESSO E MODAIS (v5)
  */
 window.QuizUtils = {
   escapeHtml(str) {
@@ -28,6 +28,70 @@ window.QuizUtils = {
     return "R$ " + num.toLocaleString("pt-BR");
   },
 
+  formatDateTimeBR(ms) {
+    const num = Number(ms);
+    if (!num || !Number.isFinite(num)) return "";
+    const d = new Date(num);
+    const dd = String(d.getDate()).padStart(2, "0");
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const yyyy = d.getFullYear();
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mi = String(d.getMinutes()).padStart(2, "0");
+    return `${dd}/${mm}/${yyyy} às ${hh}:${mi}`;
+  },
+
+  toDatetimeLocalValue(ms) {
+    const num = Number(ms);
+    if (!num || !Number.isFinite(num)) return "";
+    const d = new Date(num);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mi = String(d.getMinutes()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
+  },
+
+  formatCountdownLong(diffMs) {
+    const totalSec = Math.max(0, Math.floor((Number(diffMs) || 0) / 1000));
+    const days = Math.floor(totalSec / 86400);
+    const hrs = Math.floor((totalSec % 86400) / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    if (days > 0) return `${days}d ${pad(hrs)}h ${pad(mins)}m ${pad(secs)}s`;
+    if (hrs > 0) return `${pad(hrs)}h ${pad(mins)}m ${pad(secs)}s`;
+    return `${pad(mins)}:${pad(secs)}`;
+  },
+
+  computeBankSignature(list) {
+    const clean = (list || []).map((q) => ({
+      id: String(q.id || ""),
+      p: Number(q.phase),
+      c: String(q.category || "GERAL").trim().toUpperCase(),
+      t: String(q.text || "").trim(),
+      o: Array.isArray(q.options) ? q.options.slice(0, 4).map((x) => String(x).trim()) : ["", "", "", ""],
+      ci: Number(q.correctIndex),
+      h: String(q.hint || "").trim()
+    }));
+    clean.sort((a, b) => a.id.localeCompare(b.id));
+    const str = JSON.stringify(clean);
+    let hash = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      hash ^= str.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return `${clean.length}:${(hash >>> 0).toString(36)}`;
+  },
+
+  readTimestampMs(val, fallbackMs = 0) {
+    if (val && typeof val.toMillis === "function") return val.toMillis();
+    if (val && typeof val.seconds === "number") return val.seconds * 1000;
+    const num = Number(val);
+    if (Number.isFinite(num) && num > 0) return num;
+    return fallbackMs || 0;
+  },
+
   formatMMSS(totalSeconds) {
     const sec = Math.max(0, Math.ceil(Number(totalSeconds) || 0));
     const m = Math.floor(sec / 60);
@@ -45,7 +109,8 @@ window.QuizUtils = {
 
   sanitizeRoomCode(code) {
     const clean = String(code || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 16);
-    return clean || window.QUIZ_CONFIG.DEFAULT_ROOM_CODE;
+    if (!clean || clean === "_MASTER_BANK_") return window.QUIZ_CONFIG.DEFAULT_ROOM_CODE;
+    return clean;
   },
 
   uid(prefix = "id") {
