@@ -1562,8 +1562,17 @@
 
   // ---------------- CONFIGURAÇÕES ----------------
   const poolInput = document.getElementById("cfg-prize-pool");
+  function parseBRLInput(raw) {
+    const digits = String(raw || "").replace(/\D/g, "");
+    if (!digits) return CFG.DEFAULT_PRIZE_POOL_TOTAL;
+    return Math.max(2, Number(digits) / 100);
+  }
+  function formatBRLField(val) {
+    return U.formatBRL(Math.max(2, Number(val) || CFG.DEFAULT_PRIZE_POOL_TOTAL));
+  }
   poolInput.addEventListener("input", () => {
-    const v = Math.max(2, Number(poolInput.value) || CFG.DEFAULT_PRIZE_POOL_TOTAL);
+    const v = parseBRLInput(poolInput.value);
+    poolInput.value = formatBRLField(v);
     document.getElementById("cfg-prize-hint").textContent = `Até ${U.formatBRL(v / 2)} por participante`;
   });
 
@@ -1572,24 +1581,22 @@
     const pool = getRoomPoolTotal();
     document.getElementById("cfg-p1-name").value = (players.p1 && players.p1.name) || "PARTICIPANTE 1";
     document.getElementById("cfg-p2-name").value = (players.p2 && players.p2.name) || "PARTICIPANTE 2";
-    document.getElementById("cfg-prize-pool").value = pool;
+    document.getElementById("cfg-prize-pool").value = formatBRLField(pool);
     document.getElementById("cfg-prize-hint").textContent = `Até ${U.formatBRL(pool / 2)} por participante`;
     document.getElementById("cfg-max-time").value = room.maxTimeSec || CFG.DEFAULT_MAX_TIME_SEC;
     document.getElementById("cfg-virtual-time").value = room.virtualTimeSec || CFG.DEFAULT_VIRTUAL_HELP_SEC;
     document.getElementById("cfg-skips").value = typeof room.initialSkips === "number" ? room.initialSkips : CFG.DEFAULT_SKIPS;
-    document.getElementById("cfg-lock-helps").checked = room.lockHelpsAfterTimer !== false;
   }
 
   document.getElementById("btn-save-settings").addEventListener("click", async () => {
     const p1Name = document.getElementById("cfg-p1-name").value.trim().toUpperCase() || "PARTICIPANTE 1";
     const p2Name = document.getElementById("cfg-p2-name").value.trim().toUpperCase() || "PARTICIPANTE 2";
-    const prizePoolTotal = Math.max(2, Number(document.getElementById("cfg-prize-pool").value) || 1000);
+    const prizePoolTotal = parseBRLInput(document.getElementById("cfg-prize-pool").value);
     const maxTimeSec = Math.max(15, Math.min(180, Number(document.getElementById("cfg-max-time").value) || 60));
     const virtualTimeSec = Math.max(30, Math.min(300, Number(document.getElementById("cfg-virtual-time").value) || 90));
     const initialSkips = Math.max(0, Math.min(5, Number(document.getElementById("cfg-skips").value)));
-    const lockHelpsAfterTimer = document.getElementById("cfg-lock-helps").checked;
 
-    await sync.updateRoom({ prizePoolTotal, maxTimeSec, virtualTimeSec, initialSkips, lockHelpsAfterTimer });
+    await sync.updateRoom({ prizePoolTotal, maxTimeSec, virtualTimeSec, initialSkips });
     await sync.updatePlayer("p1", { name: p1Name });
     await sync.updatePlayer("p2", { name: p2Name });
     U.showToast("Configurações salvas!", "success");

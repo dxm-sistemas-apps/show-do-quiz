@@ -40,10 +40,6 @@
     modeBanner.textContent = `🟡 MODO TESTE LOCAL • ${slot.toUpperCase()}`;
   }
 
-  const btnSound = document.getElementById("btn-sound");
-  const refreshSoundBtn = () => { btnSound.textContent = Sound.isMuted() ? "🔇" : "🔊"; };
-  refreshSoundBtn();
-  btnSound.addEventListener("click", () => { Sound.toggleMute(); refreshSoundBtn(); });
   document.addEventListener("pointerdown", () => { Sound.unlock(); }, { once: true });
 
   function sendHeartbeat() {
@@ -819,6 +815,27 @@
       }
     }
 
+    const graceEndTs = room.deadlineTs ? room.deadlineTs + 15000 : 0;
+    if (room.status === "question_active" && room.timerStarted !== false && room.deadlineTs > 0 && Date.now() >= graceEndTs && !["answered", "skipped", "stopped", "wrong", "winner"].includes(me.status) && !me.virtualActive) {
+      if (!window.__autoStoppedRound || window.__autoStoppedRound !== room.roundId) {
+        window.__autoStoppedRound = room.roundId;
+        const snap = window.getPrizeSnapshot(me.levelIndex, getPoolTotal());
+        const hist = Array.isArray(me.history) ? me.history.slice() : [];
+        const myQ = getMyQuestion();
+        if (myQ) hist.push({ round: room.roundNumber || 1, phase: myQ.phase, level: me.levelIndex + 1, q: myQ.text, result: "stopped" });
+        Sound.play("stop");
+        sync.updatePlayer(slot, {
+          status: "stopped",
+          payoutGame: snap.stopGame,
+          payoutReal: snap.stopReal,
+          finishedReason: "stopped",
+          lockedAnswer: null,
+          virtualActive: false,
+          history: hist
+        }).catch(() => {});
+        U.showToast("Tempo esgotado (60s + 15s)! Você parou automaticamente.", "warn", 4000);
+      }
+    }
     if (room.status === "question_active" && room.timerStarted !== false && room.deadlineTs > 0 && !["answered", "skipped", "stopped", "wrong", "winner"].includes(me.status)) {
       if (ceil <= 10 && ceil > 0 && ceil !== lastTickSec && !me.virtualActive) {
         lastTickSec = ceil;
