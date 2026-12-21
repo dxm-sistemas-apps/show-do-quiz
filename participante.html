@@ -229,9 +229,17 @@
   <div class="modal-overlay" id="modal-name">
     <div class="modal-card modal-compact">
       <h3 class="modal-title">✏️ SEU NOME NO JOGO</h3>
+      <div class="avatar-preview-box" id="avatar-preview-box">
+        <span class="fw-800 text-gold" id="avatar-preview-fallback">P1</span>
+      </div>
       <div class="field">
         <label for="input-player-name">NOME</label>
         <input id="input-player-name" class="input" type="text" maxlength="24" placeholder="Ex.: Maria" />
+      </div>
+      <div class="field">
+        <label for="input-player-photo">SUA FOTO (OPCIONAL)</label>
+        <input id="input-player-photo" type="file" accept="image/*" capture="user" class="input" />
+        <button type="button" class="btn btn-secondary btn-sm mt-1" id="btn-remove-photo">🗑️ REMOVER FOTO</button>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" id="btn-cancel-name">CANCELAR</button>
