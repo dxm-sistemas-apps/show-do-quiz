@@ -237,7 +237,12 @@ window.QuizUtils = {
           ctx.drawImage(img, 0, 0, cw, ch);
           const dataUrl = canvas.toDataURL("image/jpeg", quality);
           if (dataUrl.length > 260000) {
-            resolve(canvas.toDataURL("image/jpeg", 0.65));
+            const smaller = document.createElement("canvas");
+            const sScale = 0.65;
+            smaller.width = Math.max(1, Math.round(cw * sScale));
+            smaller.height = Math.max(1, Math.round(ch * sScale));
+            smaller.getContext("2d").drawImage(canvas, 0, 0, smaller.width, smaller.height);
+            resolve(smaller.toDataURL("image/jpeg", 0.68));
           } else {
             resolve(dataUrl);
           }

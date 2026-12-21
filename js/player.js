@@ -323,10 +323,20 @@
     const stats = U.getPlayerStats(me, room);
     const isTimeUp = room.status === "question_active" && getRemainingSec() <= 0;
 
-    // Header + Foto
-    const topBadge = document.getElementById("p-top-badge");
-    if (topBadge && me.avatarUrl && /^(https?:\/\/|data:image\/(png|jpe?g|webp|gif);base64,)/i.test(me.avatarUrl)) {
-      topBadge.outerHTML = U.renderAvatarHtml(me, slot, 34, "").replace('class="player-avatar ', 'id="p-top-badge" class="player-avatar ');
+    // Header + Foto (sincronizada com apresentador e TV)
+    const hdrBrand = document.querySelector(".topbar-brand");
+    if (hdrBrand) {
+      const existingBadge = hdrBrand.querySelector("#p-top-badge");
+      const newBadgeHtml = U.renderAvatarHtml(me, slot, 34, "").replace('class="player-avatar ', 'id="p-top-badge" class="player-avatar ');
+      if (existingBadge) {
+        existingBadge.outerHTML = newBadgeHtml;
+      }
+      const badgeEl = document.getElementById("p-top-badge");
+      if (badgeEl) badgeEl.style.borderColor = slot === "p1" ? "#38bdf8" : "#f59e0b";
+    }
+    const heroAv = document.getElementById("p-hero-avatar");
+    if (heroAv) {
+      heroAv.innerHTML = U.renderAvatarHtml(me, slot, 48, "tv-avatar");
     }
     document.getElementById("p-top-name").textContent = me.name;
     document.getElementById("p-top-phase").textContent = snap.isWinner
