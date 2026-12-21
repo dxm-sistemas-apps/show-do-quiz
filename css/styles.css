@@ -2100,3 +2100,185 @@ body.tv-mode {
   .nav-item { font-size: 0.56rem; padding: 5px 2px; letter-spacing: 0.01em; }
   .nav-item .nav-icon { font-size: 1.15rem; }
 }
+/* =========================================================================
+   v6 — TEMA SHOW DO MILHÃO (ESTÚDIO DE TV BRASILEIRO)
+   ========================================================================= */
+:root {
+  --bg-deep: #020820;
+  --bg-mid: #071952;
+  --bg-card: linear-gradient(160deg, rgba(10, 31, 96, 0.94) 0%, rgba(4, 13, 46, 0.96) 100%);
+  --border: rgba(251, 191, 36, 0.45);
+  --gold: #fcd34d;
+  --gold-strong: #f59e0b;
+  --gold-bevel: #b45309;
+  --tv-red-top: #dc2626;
+  --tv-red-mid: #b91c1c;
+  --tv-red-bot: #7f1d1d;
+  --tv-blue-top: #1d4ed8;
+  --tv-blue-bot: #0b2472;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(59, 130, 246, 0.42), transparent 52%),
+    conic-gradient(from 180deg at 50% -15%, transparent 140deg, rgba(251, 191, 36, 0.08) 156deg, transparent 168deg, transparent 192deg, rgba(56, 189, 248, 0.1) 204deg, transparent 220deg),
+    radial-gradient(circle at 12% 35%, rgba(251, 191, 36, 0.12), transparent 38%),
+    radial-gradient(circle at 88% 78%, rgba(37, 99, 235, 0.28), transparent 44%),
+    linear-gradient(180deg, #02071e 0%, #071952 46%, #030b2a 100%);
+  background-attachment: fixed;
+}
+
+/* Cabeçalhos & Logo estilo medalhão dourado */
+.topbar {
+  background: linear-gradient(180deg, rgba(5, 16, 56, 0.97) 0%, rgba(2, 8, 32, 0.95) 100%);
+  border-bottom: 2px solid rgba(251, 191, 36, 0.65);
+  box-shadow: 0 4px 22px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.08) inset;
+}
+
+.topbar-logo,
+.hero-logo,
+.tv-logo,
+.tv-lobby-logo {
+  border-color: #fde047;
+  background: radial-gradient(circle at 35% 30%, #2563eb 0%, #0a1f62 60%, #020820 100%);
+  box-shadow:
+    0 0 0 2px rgba(180, 83, 9, 0.9),
+    0 0 28px rgba(251, 191, 36, 0.55),
+    inset 0 2px 10px rgba(255, 255, 255, 0.25);
+}
+
+.hero-title,
+.tv-lobby-title {
+  background: linear-gradient(180deg, #fef9c3 0%, #fcd34d 45%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 12px rgba(251, 191, 36, 0.35));
+}
+
+/* Cards com moldura metálica sutil */
+.card {
+  background: linear-gradient(160deg, rgba(11, 32, 98, 0.92) 0%, rgba(4, 13, 46, 0.95) 100%);
+  border: 1.5px solid rgba(251, 191, 36, 0.42);
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Pergunta clássica vermelha com friso dourado brilhante */
+.question-card,
+.tv-question-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #d91e18 0%, #a50f0f 55%, #750606 100%);
+  border: 2.5px solid #fde047;
+  box-shadow:
+    0 0 0 2px rgba(146, 64, 14, 0.85),
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.28);
+}
+
+.question-card::before,
+.tv-question-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 46%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.question-text,
+.tv-question-text {
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+/* Alternativas A/B/C/D estilo painel clássico de TV */
+.option-btn,
+.tv-opt {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1d4ed8 0%, #103299 52%, #091d63 100%);
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -2px 0 rgba(2, 6, 23, 0.45);
+}
+
+.option-btn:hover:not(:disabled) {
+  border-color: #fde047;
+  background: linear-gradient(180deg, #2563eb 0%, #1740b5 52%, #0c267a 100%);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.option-letter,
+.tv-opt-letter {
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 65%, #b45309 100%);
+  color: #111827;
+  border: 1.5px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.option-btn.selected {
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 58%, #b45309 100%);
+  border-color: #fff;
+  color: #111827;
+  box-shadow: 0 0 24px rgba(251, 191, 36, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.option-btn.correct,
+.tv-opt.correct {
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 60%, #14532d 100%) !important;
+  border-color: #dcfce7 !important;
+  box-shadow: 0 0 28px rgba(34, 197, 94, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+}
+
+.option-btn.wrong,
+.tv-opt.wrong {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 60%, #7f1d1d 100%) !important;
+  border-color: #fecaca !important;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.6) !important;
+}
+
+/* Botões dourados principais com brilho */
+.btn-gold {
+  background: linear-gradient(180deg, #fef08a 0%, #fbbf24 42%, #d97706 100%);
+  color: #111827;
+  border: 1.5px solid #fef9c3;
+  box-shadow: 0 4px 18px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* Placar de valores estilo estúdio */
+.prize-box,
+.tv-money-tile {
+  background: linear-gradient(180deg, rgba(8, 25, 76, 0.92) 0%, rgba(2, 8, 30, 0.94) 100%);
+  border: 1.5px solid rgba(251, 191, 36, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.prize-box.highlight-stop {
+  border-color: #fde047;
+  background: linear-gradient(180deg, rgba(161, 98, 7, 0.45) 0%, rgba(120, 53, 15, 0.52) 100%);
+}
+
+.prize-box.highlight-wrong {
+  border-color: #f87171;
+  background: linear-gradient(180deg, rgba(153, 27, 27, 0.45) 0%, rgba(69, 10, 10, 0.55) 100%);
+}
+
+/* Timer & Cards de Ajuda */
+.lifeline-btn {
+  background: linear-gradient(180deg, rgba(23, 52, 138, 0.92) 0%, rgba(6, 19, 64, 0.96) 100%);
+  border: 1.5px solid rgba(251, 191, 36, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.bottom-nav {
+  background: linear-gradient(180deg, rgba(5, 16, 56, 0.97) 0%, rgba(2, 7, 28, 0.99) 100%);
+  border-top: 2px solid rgba(251, 191, 36, 0.55);
+}
+
+.role-card {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
