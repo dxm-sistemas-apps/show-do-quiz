@@ -336,6 +336,7 @@
   drawModeSel.addEventListener("change", renderDrawPlan);
 
   document.getElementById("btn-draw-question").addEventListener("click", drawAndSendQuestion);
+  document.getElementById("btn-valendo").addEventListener("click", startValendoTimer);
   document.getElementById("btn-end-timer").addEventListener("click", async () => {
     if (!room || room.status !== "question_active") return;
     await sync.updateRoom({ deadlineTs: Date.now() - 100 });
@@ -512,12 +513,13 @@
 
     await sync.updateRoom({
       status: "question_active",
+      timerStarted: false,
       roundNumber: (room.roundNumber || 0) + 1,
       roundId: secretObj.roundId,
       sameQuestion: sameLevel,
       targetSlots,
       startedAt: now,
-      deadlineTs,
+      deadlineTs: 0,
       maxTimeSec,
       questionsBySlot,
       revealedBySlot: null,
@@ -534,6 +536,23 @@
         : `Pergunta(s) por nível enviada(s)! (${maxTimeSec}s para pensar)`,
       "success"
     );
+  }
+
+  async function startValendoTimer() {
+    if (!room || room.status !== "question_active") return;
+    Sound.unlock();
+    const now = Date.now();
+    const maxTimeSec = Number(room.maxTimeSec) > 0 ? Number(room.maxTimeSec) : CFG.DEFAULT_MAX_TIME_SEC;
+    const deadlineTs = now + maxTimeSec * 1000;
+    timeUpAlertedRoundId = null;
+    await sync.updateRoom({
+      timerStarted: true,
+      startedAt: now,
+      deadlineTs,
+      maxTimeSec
+    });
+    Sound.play("valendo");
+    U.showToast(`🔥 VALENDO! Contagem de ${maxTimeSec}s iniciada!`, "success", 2800);
   }
 
   async function revealRound() {
@@ -738,11 +757,14 @@
     const p1 = players.p1, p2 = players.p2;
     const allFinished = p1 && p2 && !isPlayerActiveForGame(p1) && !isPlayerActiveForGame(p2);
 
+    const btnValendo = document.getElementById("btn-valendo");
+    const timerRunning = room.timerStarted !== false && room.deadlineTs > 0;
     if (room.status === "question_active" && room.questionsBySlot) {
-      badge.textContent = `RODADA ${room.roundNumber} • EM ANDAMENTO`;
-      badge.className = "badge badge-warn";
+      badge.textContent = timerRunning ? `RODADA ${room.roundNumber} • VALENDO!` : `RODADA ${room.roundNumber} • LEITURA`;
+      badge.className = timerRunning ? "badge badge-warn" : "badge badge-info";
       btnDraw.classList.add("hidden");
-      activeBtns.classList.remove("hidden");
+      btnValendo.classList.toggle("hidden", timerRunning);
+      activeBtns.classList.toggle("hidden", !timerRunning);
       btnCancel.classList.remove("hidden");
       renderHostQuestions(false);
       qBox.classList.remove("hidden");
@@ -751,6 +773,7 @@
       badge.className = "badge badge-success";
       btnDraw.classList.toggle("hidden", allFinished);
       btnDraw.textContent = "🎲 SORTEAR PRÓXIMA PERGUNTA";
+      btnValendo.classList.add("hidden");
       activeBtns.classList.add("hidden");
       btnCancel.classList.add("hidden");
       renderHostQuestions(true);
@@ -760,6 +783,7 @@
       badge.className = allFinished ? "badge badge-gold" : "badge badge-info";
       btnDraw.classList.toggle("hidden", allFinished);
       btnDraw.textContent = "🎲 SORTEAR E ENVIAR PERGUNTA";
+      btnValendo.classList.add("hidden");
       activeBtns.classList.add("hidden");
       btnCancel.classList.add("hidden");
       qBox.classList.add("hidden");
@@ -892,13 +916,18 @@
     const ceil = Math.ceil(rem);
     const pct = Math.max(0, Math.min(100, (rem / maxSec) * 100));
     const isActive = room.status === "question_active";
-    const isTimeUp = isActive && rem <= 0;
+    const isTimeUp = isActive && room.timerStarted !== false && room.deadlineTs > 0 && rem <= 0;
 
     if (numEl && fillEl) {
       if (room.status === "revealed") {
         numEl.textContent = "FIM";
         numEl.className = "timer-num";
         fillEl.style.width = "0%";
+      } else if (room.timerStarted === false || !room.deadlineTs) {
+        numEl.textContent = "LEITURA";
+        numEl.className = "timer-num";
+        fillEl.style.width = "100%";
+        fillEl.className = "timer-fill";
       } else if (isTimeUp) {
         numEl.textContent = "0s";
         numEl.className = "timer-num danger";

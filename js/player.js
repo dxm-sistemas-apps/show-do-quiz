@@ -140,6 +140,7 @@
   sync.subscribeRoom((data) => {
     const prevStatus = room ? room.status : null;
     const prevRound = room ? room.roundId : null;
+    const prevTimerStarted = room ? room.timerStarted : false;
     room = data;
 
     if (room && room.status === "question_active" && room.roundId !== prevRound) {
@@ -148,6 +149,11 @@
       timeUpAlertedRoundId = null;
       Sound.stopVirtualAlarm();
       Sound.play("question");
+    }
+    if (room && room.status === "question_active" && room.timerStarted && !prevTimerStarted) {
+      lastTickSec = -1;
+      Sound.play("valendo");
+      U.showToast("🔥 VALENDO! Tempo iniciado!", "success", 2200);
     }
     if (room && room.status === "revealed" && prevStatus !== "revealed" && me) {
       Sound.stopVirtualAlarm();
@@ -458,7 +464,8 @@
     document.getElementById("p-q-phase-badge").textContent = `${pm.name} • N${myQ.levelIndex + 1}/16 (${U.formatBRL(snap.questionReal)})`;
     document.getElementById("p-q-cat").textContent = myQ.category || "GERAL";
     document.getElementById("p-q-text").textContent = myQ.text;
-    document.getElementById("p-timer-label").textContent = isRevealed ? "ENCERRADA" : (isTimeUp ? "RESPONDA AGORA!" : "TEMPO P/ PENSAR");
+    const waitingValendo = room.status === "question_active" && room.timerStarted === false;
+    document.getElementById("p-timer-label").textContent = isRevealed ? "ENCERRADA" : (waitingValendo ? "AGUARDANDO VALENDO" : (isTimeUp ? "RESPONDA AGORA!" : "TEMPO P/ PENSAR"));
 
     document.getElementById("p-timeup-banner").classList.toggle("hidden", !isTimeUp || isRevealed || isLocked);
 
@@ -772,6 +779,11 @@
         numEl.textContent = "FIM";
         numEl.className = "timer-num";
         fillEl.style.width = "0%";
+      } else if (room.status === "question_active" && (room.timerStarted === false || !room.deadlineTs)) {
+        numEl.textContent = "LEITURA";
+        numEl.className = "timer-num";
+        fillEl.style.width = "100%";
+        fillEl.className = "timer-fill";
       } else if (rem <= 0 && room.status === "question_active") {
         numEl.textContent = "0s";
         numEl.className = "timer-num danger";
@@ -785,7 +797,7 @@
       }
     }
 
-    if (room.status === "question_active" && !["answered", "skipped", "stopped", "wrong", "winner"].includes(me.status)) {
+    if (room.status === "question_active" && room.timerStarted !== false && room.deadlineTs > 0 && !["answered", "skipped", "stopped", "wrong", "winner"].includes(me.status)) {
       if (ceil <= 10 && ceil > 0 && ceil !== lastTickSec && !me.virtualActive) {
         lastTickSec = ceil;
         Sound.play("tick");

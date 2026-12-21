@@ -148,6 +148,7 @@ window.createDefaultRoom = function (roomCode) {
     roundId: null,
     sameQuestion: true,
     targetSlots: [],
+    timerStarted: false,
     startedAt: 0,
     deadlineTs: 0,
     questionsBySlot: null, // { p1: {...}, p2: {...} } — SEM correctIndex!

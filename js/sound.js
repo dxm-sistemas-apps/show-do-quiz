@@ -129,9 +129,19 @@ window.QuizSound = (function () {
       if (muted) return;
       switch (kind) {
         case "question":
-          tone(261.6, 0.18, "triangle", 0.09, 0);
-          tone(329.6, 0.18, "triangle", 0.09, 0.13);
-          tone(392.0, 0.28, "triangle", 0.1, 0.26);
+          tone(261.6, 0.16, "triangle", 0.09, 0);
+          tone(329.6, 0.16, "triangle", 0.09, 0.12);
+          tone(392.0, 0.22, "triangle", 0.1, 0.24);
+          tone(523.2, 0.34, "triangle", 0.11, 0.38);
+          break;
+        case "valendo":
+          tone(98.0, 0.45, "sawtooth", 0.06, 0);
+          tone(196.0, 0.35, "triangle", 0.09, 0.02);
+          tone(392.0, 0.16, "triangle", 0.11, 0.14);
+          tone(523.25, 0.18, "triangle", 0.12, 0.28);
+          tone(659.25, 0.20, "triangle", 0.12, 0.44);
+          tone(783.99, 0.55, "triangle", 0.14, 0.60);
+          try { if (navigator.vibrate) navigator.vibrate([120, 60, 180]); } catch {}
           break;
         case "select":
           tone(520, 0.07, "sine", 0.06, 0);

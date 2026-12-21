@@ -105,11 +105,15 @@
 
     document.getElementById("tv-conn-dot").classList.toggle("on", Boolean(room));
 
+    const prevTimerStarted = room ? room.timerStarted : false;
     if (room && room.status === "question_active" && room.roundId !== prevRound) {
       timeUpAlertedRoundId = null;
       Sound.stopVirtualAlarm();
       tvAlarmPlaying = false;
       Sound.play("question");
+    }
+    if (room && room.status === "question_active" && room.timerStarted && !prevTimerStarted) {
+      Sound.play("valendo");
     }
     if (room && room.status === "revealed" && prevStatus !== "revealed") {
       Sound.stopVirtualAlarm();
@@ -437,6 +441,10 @@
       valEl.textContent = "--";
       valEl.className = "tv-timer-val";
       capEl.textContent = "ESPERA";
+    } else if (room.status === "question_active" && (room.timerStarted === false || !room.deadlineTs)) {
+      valEl.textContent = "LEITURA";
+      valEl.className = "tv-timer-val";
+      capEl.textContent = "AGUARDE";
     } else if (room.status === "revealed") {
       valEl.textContent = "FIM";
       valEl.className = "tv-timer-val";
