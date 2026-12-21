@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#040b24" />
+  <title>Participante — Show do Quiz v3</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon-192.png" type="image/png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo" id="p-top-badge">P1</div>
+      <div style="min-width:0;">
+        <div class="topbar-title" id="p-top-name">PARTICIPANTE 1</div>
+        <div class="topbar-sub">SALA: <span id="p-top-room">---</span> • <span id="p-top-phase">FASE 1 • N1/16</span></div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="icon-btn" id="btn-edit-name" title="Editar meu nome">✏️</button>
+      <button type="button" class="icon-btn" id="btn-sound" title="Ativar/Desativar som">🔊</button>
+      <a href="index.html" class="icon-btn" title="Início">🏠</a>
+    </div>
+  </header>
+  <div id="mode-banner" class="mode-banner local">CARREGANDO...</div>
+
+  <main class="app-container">
+    <!-- Painel completo de NÍVEL, PROGRESSO e VALORES -->
+    <section class="card mb-2" id="p-prize-card">
+      <div class="level-hero">
+        <div>
+          <div class="level-hero-title" id="p-level-title">🎯 NÍVEL 1 / 16 • FASE 1</div>
+          <div class="level-hero-sub" id="p-level-sub">0 de 16 perguntas vencidas • Próximo alvo: R$ 0,50 (R$ 1.000)</div>
+        </div>
+        <span class="badge badge-gold" id="p-status-badge">AGUARDANDO</span>
+      </div>
+
+      <!-- Mini escada visual de 16 degraus -->
+      <div id="p-ladder-bar"></div>
+      <div class="ladder-legend">
+        <span style="color:#86efac;">F1 (1–5)</span>
+        <span style="color:#7dd3fc;">F2 (6–10)</span>
+        <span style="color:#fde68a;">F3 (11–15)</span>
+        <span style="color:#fca5a5;">F4 (1M)</span>
+      </div>
+
+      <div class="flex items-center justify-between mt-2 mb-1 flex-wrap gap-1">
+        <span class="text-dim fw-800" style="font-size:0.66rem;text-transform:uppercase;">SEUS VALORES EM JOGO</span>
+        <span class="text-muted fw-800" style="font-size:0.74rem;">VALENDO: <strong class="text-green" id="p-valendo-real">R$ 0,50</strong> <span class="text-dim" id="p-valendo-game">(R$ 1.000)</span></span>
+      </div>
+      <div class="prize-strip">
+        <div class="prize-box">
+          <div class="prize-box-label">JÁ GANHOU</div>
+          <div class="prize-box-real" id="p-won-real">R$ 0,00</div>
+          <div class="prize-box-game" id="p-won-game">R$ 0</div>
+        </div>
+        <div class="prize-box highlight-stop">
+          <div class="prize-box-label">SE PARAR</div>
+          <div class="prize-box-real" id="p-stop-real">R$ 0,00</div>
+          <div class="prize-box-game" id="p-stop-game">R$ 0</div>
+        </div>
+        <div class="prize-box highlight-wrong">
+          <div class="prize-box-label">SE ERRAR</div>
+          <div class="prize-box-real" id="p-wrong-real">R$ 0,00</div>
+          <div class="prize-box-game" id="p-wrong-game">R$ 0</div>
+        </div>
+      </div>
+      <div class="text-center text-dim mt-1" style="font-size:0.64rem;" id="p-pool-caption">
+        Prêmio máximo individual: R$ 500,00 (total de R$ 1.000,00 dividido para os 2 participantes)
+      </div>
+    </section>
+
+    <!-- Estado: Aguardando Apresentador -->
+    <section class="card text-center mb-2" id="p-waiting-view">
+      <div style="font-size:2.4rem;margin:6px 0;">⏳</div>
+      <h2 style="margin:0;font-size:1.1rem;color:var(--gold);text-transform:uppercase;">AGUARDANDO PERGUNTA</h2>
+      <p class="text-muted mt-1" id="p-waiting-msg" style="font-size:0.84rem;">
+        O apresentador irá sortear a próxima pergunta. Você terá 60 segundos para pensar e depois responder!
+      </p>
+    </section>
+
+    <!-- Estado: Pergunta Ativa -->
+    <section class="hidden mb-2" id="p-question-view">
+      <div class="timer-wrap mb-2">
+        <div class="timer-row">
+          <span class="badge badge-info" id="p-q-phase-badge">FASE 1</span>
+          <span class="text-dim fw-800" style="font-size:0.68rem;" id="p-timer-label">TEMPO P/ PENSAR</span>
+          <span class="timer-num" id="p-timer-num">60s</span>
+        </div>
+        <div class="timer-track"><div class="timer-fill" id="p-timer-fill"></div></div>
+      </div>
+
+      <div id="p-timeup-banner" class="timeup-banner hidden">
+        ⏰ TEMPO PARA PENSAR ESGOTADO! ESCOLHA E CONFIRME SUA RESPOSTA AGORA!
+      </div>
+
+      <div class="question-card mt-2" id="p-question-box">
+        <div class="question-meta" style="margin-bottom:6px;">
+          <span class="badge badge-muted" id="p-q-cat">GERAL</span>
+        </div>
+        <p class="question-text" id="p-q-text">...</p>
+      </div>
+
+      <div class="options-list" id="p-options-list"></div>
+
+      <div id="p-card-result-banner" class="hidden mt-2 card-soft text-center" style="border-color:var(--gold);"></div>
+      <div id="p-virtual-done-banner" class="hidden mt-2 card-soft text-center" style="border-color:#a78bfa;font-size:0.8rem;"></div>
+
+      <div id="p-million-lock" class="million-lock-banner hidden">
+        ⚠️ PERGUNTA DO MILHÃO (ATÉ R$ 500,00) — SEM PULO E SEM AJUDAS! SE ERRAR, PERDE TUDO!
+      </div>
+
+      <button type="button" id="btn-confirm-answer" class="btn btn-gold btn-lg w-full mt-2" disabled>
+        SELECIONE UMA ALTERNATIVA
+      </button>
+
+      <div class="lifelines-grid" id="p-lifelines-grid">
+        <button type="button" class="lifeline-btn ll-stop" id="btn-stop">
+          <span class="ll-icon">🛑</span>
+          <span>PARAR</span>
+        </button>
+        <button type="button" class="lifeline-btn ll-skip" id="btn-skip">
+          <span class="ll-icon">⏭️</span>
+          <span>PULAR (<span id="ll-skips-count">3</span>)</span>
+        </button>
+        <button type="button" class="lifeline-btn ll-cards" id="btn-cards">
+          <span class="ll-icon">🃏</span>
+          <span id="ll-cards-label">CARTAS</span>
+        </button>
+        <button type="button" class="lifeline-btn ll-virtual" id="btn-virtual">
+          <span class="ll-icon">🔎</span>
+          <span id="ll-virtual-label">VIRTUAL 1:30</span>
+        </button>
+      </div>
+      <div id="p-helps-locked-note" class="hidden text-center text-dim mt-1" style="font-size:0.7rem;">
+        Pulo e ajudas bloqueados após o fim dos 60s — agora escolha sua resposta ou pare!
+      </div>
+
+      <div id="p-locked-banner" class="hidden mt-2" style="background:rgba(99,102,241,0.25);border:1.5px solid #818cf8;border-radius:12px;padding:10px;text-align:center;font-weight:900;font-size:0.84rem;color:#e0e7ff;">
+        🔒 RESPOSTA ENVIADA! AGUARDANDO O APRESENTADOR REVELAR...
+      </div>
+    </section>
+
+    <!-- Estado: Resultado da Rodada (após Revelar) -->
+    <section id="p-reveal-banner" class="hidden result-banner mb-2"></section>
+
+    <!-- Estado: Fim de Jogo do Participante (Parou / Errou / Campeão) -->
+    <section id="p-finished-view" class="hidden result-banner mb-2"></section>
+
+    <!-- Painel PERMANENTE: Ajudas Utilizadas / Restantes, Estatísticas e Histórico -->
+    <section class="card" id="p-overview-card">
+      <h2 class="section-title">🧰 MINHAS AJUDAS &amp; DESEMPENHO</h2>
+      <div class="helps-status-grid" id="p-helps-status-grid"></div>
+      <div class="stats-strip" id="p-stats-strip"></div>
+      <details class="history-details" id="p-history-details">
+        <summary id="p-history-summary">📜 VER MEU HISTÓRICO (0 JOGADAS)</summary>
+        <div class="history-list" id="p-history-list"></div>
+      </details>
+    </section>
+  </main>
+
+  <!-- Modal: Ajuda das Cartas -->
+  <div class="modal-overlay" id="modal-cards">
+    <div class="modal-card">
+      <h3 class="modal-title">🃏 AJUDA DAS CARTAS</h3>
+      <p class="modal-body" id="cards-modal-desc">
+        Escolha <strong>1 das 4 cartas</strong> abaixo!<br/>
+        • <strong>1, 2 ou 3:</strong> elimina o mesmo número de respostas erradas.<br/>
+        • <strong>X:</strong> nenhuma resposta é eliminada.
+      </p>
+      <div class="deck-grid" id="cards-deck-grid">
+        <button type="button" class="playing-card" data-slot="0">?</button>
+        <button type="button" class="playing-card" data-slot="1">?</button>
+        <button type="button" class="playing-card" data-slot="2">?</button>
+        <button type="button" class="playing-card" data-slot="3">?</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-close-cards">FECHAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Ajuda Virtual (Pesquisa no Google ou IA por 1m30s com alarme sonoro) -->
+  <div class="modal-overlay" id="modal-virtual">
+    <div class="modal-card">
+      <h3 class="modal-title" id="vm-title">🔎 AJUDA VIRTUAL — PESQUISA (1:30)</h3>
+
+      <div class="virtual-timer-box" id="vm-timer-box">
+        <div class="fw-800 uppercase" style="font-size:0.72rem;letter-spacing:0.06em;" id="vm-timer-label">TEMPO RESTANTE PARA PESQUISAR</div>
+        <div class="virtual-big-timer" id="vm-timer-display">01:30</div>
+        <div class="timer-track" style="margin-top:8px;"><div class="timer-fill" id="vm-timer-fill" style="background:linear-gradient(90deg,#a78bfa,#38bdf8);"></div></div>
+      </div>
+
+      <div class="card-soft" style="font-size:0.8rem;margin-bottom:8px;">
+        <div class="text-gold fw-800" style="font-size:0.68rem;">SUA PERGUNTA PARA PESQUISA:</div>
+        <div id="vm-question-text" class="mt-1 fw-800"></div>
+        <button type="button" id="btn-copy-q-virtual" class="btn btn-secondary btn-sm w-full mt-2">📋 COPIAR PERGUNTA E ALTERNATIVAS</button>
+      </div>
+
+      <div class="text-center text-muted" style="font-size:0.72rem;">ABRIR PESQUISA EXTERNA (NOVA ABA):</div>
+      <div class="search-links-grid">
+        <a id="vm-link-google" class="search-link-btn sl-google" href="https://www.google.com" target="_blank" rel="noopener">
+          <span style="font-size:1.3rem;">🔎</span>
+          <span>GOOGLE</span>
+        </a>
+        <a id="vm-link-gemini" class="search-link-btn sl-gemini" href="https://gemini.google.com" target="_blank" rel="noopener">
+          <span style="font-size:1.3rem;">✨</span>
+          <span>GEMINI</span>
+        </a>
+        <a id="vm-link-gpt" class="search-link-btn sl-gpt" href="https://chatgpt.com" target="_blank" rel="noopener">
+          <span style="font-size:1.3rem;">🤖</span>
+          <span>CHATGPT</span>
+        </a>
+      </div>
+
+      <p class="text-dim text-center" style="font-size:0.7rem;margin:6px 0 0;">
+        🔔 Deixe esta aba aberta em segundo plano. Ao acabar <strong>1min e 30seg</strong>, um alarme tocará neste celular e também no celular do apresentador!
+      </p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-gold btn-lg" id="btn-vm-return">✅ VOLTEI! RESPONDER AGORA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Nome -->
+  <div class="modal-overlay" id="modal-name">
+    <div class="modal-card modal-compact">
+      <h3 class="modal-title">✏️ SEU NOME NO JOGO</h3>
+      <div class="field">
+        <label for="input-player-name">NOME</label>
+        <input id="input-player-name" class="input" type="text" maxlength="24" placeholder="Ex.: Maria" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-cancel-name">CANCELAR</button>
+        <button type="button" class="btn btn-gold" id="btn-save-name">SALVAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK (só é ativado quando js/firebase-config.js estiver preenchido) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/player.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#02081c" />
+  <title>Telão TV — Show do Quiz</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon-192.png" type="image/png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="tv-mode">
+  <div class="tv-shell">
+    <!-- Barra superior TV -->
+    <header class="tv-topbar">
+      <div class="tv-brand">
+        <div class="tv-logo">?</div>
+        <div>
+          <div class="tv-title">SHOW DO QUIZ — TELÃO</div>
+          <div class="tv-sub">
+            <span class="online-dot" id="tv-conn-dot"></span>
+            SALA: <span id="tv-room-code">---</span> • <span id="tv-mode-label">LOCAL</span> • <span id="tv-round-label">AGUARDANDO</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tv-timer-pill" id="tv-timer-pill">
+        <span class="text-dim fw-800" style="font-size:0.72rem;text-transform:uppercase;" id="tv-timer-caption">TIMER</span>
+        <span class="tv-timer-val" id="tv-timer-val">60s</span>
+      </div>
+
+      <div class="tv-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="tv-btn-sound" title="Ativar/Silenciar som na TV (por padrão mudo para evitar eco com o apresentador)">🔇 SOM TV</button>
+        <button type="button" class="btn btn-outline-gold btn-sm" id="tv-btn-fullscreen" title="Tela cheia">⛶ TELA CHEIA</button>
+        <a href="index.html" class="btn btn-secondary btn-sm" title="Voltar ao início">🏠</a>
+      </div>
+    </header>
+
+    <!-- Alarme global da Ajuda Virtual (1m30s) na TV -->
+    <div id="tv-virtual-alarm" class="tv-virtual-alarm hidden"></div>
+
+    <!-- Placar em tempo real de P1 e P2 (SEM SPOILER antes de revelar) -->
+    <section class="tv-players-row">
+      <div class="tv-player-card p1" id="tv-card-p1"></div>
+      <div class="tv-player-card p2" id="tv-card-p2"></div>
+    </section>
+
+    <!-- Palco principal (Lobby / Pergunta Única / Split-Screen por Nível / Pódio Final) -->
+    <main class="tv-stage" id="tv-stage">
+      <div class="text-center">
+        <div class="tv-lobby-logo">?</div>
+        <h1 class="tv-lobby-title">SHOW DO QUIZ</h1>
+        <p class="text-muted" style="font-size:1.1rem;margin:8px 0 0;">Conectando à sala...</p>
+      </div>
+    </main>
+
+    <div class="tv-footer-note">
+      🔒 MODO ESPECTADOR SEM SPOILERS — O gabarito e as escolhas dos participantes aparecem somente após a revelação do apresentador.
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK (só é ativado quando js/firebase-config.js estiver preenchido) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/tv.js"></script>
+</body>
+</html>

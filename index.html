@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#040b24" />
+  <title>Show do Quiz v3 — 3 Telas + Telão TV</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon-192.png" type="image/png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="mode-banner" class="mode-banner local">VERIFICANDO MODO DE CONEXÃO...</div>
+
+  <main class="app-container">
+    <div class="text-center">
+      <div class="hero-logo">?</div>
+      <h1 class="hero-title">SHOW DO QUIZ</h1>
+      <p class="text-muted" style="margin:6px 0 0;font-size:0.85rem;">
+        1 Apresentador + 2 Participantes + Telão TV opcional • Prêmio total de <strong class="text-gold">R$ 1.000,00</strong> (até <strong class="text-gold">R$ 500,00 cada</strong>)
+      </p>
+    </div>
+
+    <section class="card mt-3">
+      <h2 class="section-title">🔑 CÓDIGO DA SALA</h2>
+      <div class="flex gap-1 items-center">
+        <input id="room-code-input" class="input uppercase fw-800" type="text" maxlength="16" placeholder="EX.: QUIZ01" style="letter-spacing:0.1em;font-size:1.05rem;" />
+        <button id="btn-gen-code" type="button" class="btn btn-secondary btn-sm" title="Gerar código aleatório">🎲 GERAR</button>
+      </div>
+      <p class="text-dim" style="font-size:0.74rem;margin:6px 0 0;">
+        Use o <strong>mesmo código de sala</strong> nos celulares, notebooks e na TV para sincronizar a partida.
+      </p>
+
+      <div class="role-grid">
+        <button type="button" class="role-card role-host" id="enter-host">
+          <div class="role-icon">🎙️</div>
+          <div class="flex-1">
+            <div class="role-title text-gold">APRESENTADOR</div>
+            <div class="role-desc">Sorteia a mesma pergunta (se mesmo nível) ou 1 por nível, vê os gabaritos e acompanha as telas espelhadas de P1 e P2.</div>
+          </div>
+          <span>➜</span>
+        </button>
+
+        <button type="button" class="role-card" id="enter-p1">
+          <div class="role-icon">📱</div>
+          <div class="flex-1">
+            <div class="role-title text-blue">PARTICIPANTE 1 (P1)</div>
+            <div class="role-desc">Exibe nível (1–16), barra de progresso, valores, ajudas usadas/restantes, histórico e disputa até R$ 500,00.</div>
+          </div>
+          <span>➜</span>
+        </button>
+
+        <button type="button" class="role-card" id="enter-p2">
+          <div class="role-icon">📲</div>
+          <div class="flex-1">
+            <div class="role-title text-gold">PARTICIPANTE 2 (P2)</div>
+            <div class="role-desc">Joga simultaneamente com P1 e também pode chegar à pergunta de 1 Milhão (até R$ 500,00 cada).</div>
+          </div>
+          <span>➜</span>
+        </button>
+
+        <button type="button" class="role-card role-tv" id="enter-tv">
+          <div class="role-icon">📺</div>
+          <div class="flex-1">
+            <div class="role-title" style="color:#ddd6fe;">TELÃO / TV (ESPECTADOR)</div>
+            <div class="role-desc">Modo widescreen sem spoilers para TV/projetor: exibe pergunta, timer, níveis e placar sem mostrar o gabarito nem as escolhas antes da revelação.</div>
+          </div>
+          <span>➜</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="card mt-2">
+      <h2 class="section-title">📋 REGRAS ATUALIZADAS</h2>
+      <ul style="margin:0;padding-left:18px;font-size:0.8rem;color:var(--text-muted);line-height:1.55;">
+        <li><strong class="text-gold">60s para pensar:</strong> ao zerar, toca um aviso e o participante deve responder (não elimina por tempo).</li>
+        <li><strong class="text-gold">Pular:</strong> mantém o mesmo nível. No próximo sorteio, o jogo envia a <strong>mesma pergunta</strong> se ambos estiverem no mesmo nível, ou <strong>uma pergunta para cada nível</strong> se estiverem diferentes.</li>
+        <li><strong class="text-gold">Prêmio dividido (R$ 1.000,00):</strong> os dois podem chegar a R$ 1 Milhão e ganhar até <strong>R$ 500,00 cada</strong>.</li>
+        <li><strong class="text-gold">Ajuda Virtual (1m30s):</strong> pesquisa livre no Google ou em IA feita pelo próprio participante, com alarme sonoro ao encerrar 1min e 30seg.</li>
+        <li><strong class="text-gold">Painel do Participante e TV:</strong> cada jogador vê seu nível (1 a 16), ganhos e ajudas utilizadas; a TV exibe tudo para a plateia sem dar spoiler antes da revelação.</li>
+      </ul>
+    </section>
+
+    <section class="card mt-2">
+      <h2 class="section-title">💰 FASES E VALORES PROPORCIONAIS (ATÉ R$ 500,00 CADA)</h2>
+      <div style="overflow-x:auto;">
+        <table class="ladder-table">
+          <thead>
+            <tr>
+              <th>Fase (Nível)</th>
+              <th>Valor no Jogo</th>
+              <th>Prêmio Real (Cada)</th>
+              <th>Se Errar</th>
+            </tr>
+          </thead>
+          <tbody id="preview-ladder"></tbody>
+        </table>
+      </div>
+      <p class="text-dim" style="font-size:0.72rem;margin:8px 0 0;">
+        * Na pergunta de <strong>R$ 1 MILHÃO (R$ 500,00 reais cada)</strong> não há pulo nem ajudas. Quem errar perde tudo (R$ 0,00). Quem parar leva R$ 250,00 reais.
+      </p>
+    </section>
+  </main>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script>
+    (function () {
+      const banner = document.getElementById("mode-banner");
+      if (window.isFirebaseConfigured()) {
+        banner.className = "mode-banner firebase";
+        banner.textContent = "🟢 MODO ONLINE (FIREBASE) — PRONTO PARA CELULARES, NOTEBOOKS E TV";
+      } else {
+        banner.className = "mode-banner local";
+        banner.textContent = "🟡 MODO TESTE LOCAL — ABAS DO MESMO NAVEGADOR (CONFIGURE js/firebase-config.js PARA VÁRIOS APARELHOS)";
+      }
+
+      const codeInput = document.getElementById("room-code-input");
+      const saved = window.QuizUtils.getQueryParam("sala") || localStorage.getItem("quiz_last_room") || window.QUIZ_CONFIG.DEFAULT_ROOM_CODE;
+      codeInput.value = window.QuizUtils.sanitizeRoomCode(saved);
+
+      document.getElementById("btn-gen-code").addEventListener("click", () => {
+        const rnd = "QZ" + Math.floor(1000 + Math.random() * 9000);
+        codeInput.value = rnd;
+        localStorage.setItem("quiz_last_room", rnd);
+      });
+
+      function go(page, extra = "") {
+        const code = window.QuizUtils.sanitizeRoomCode(codeInput.value);
+        localStorage.setItem("quiz_last_room", code);
+        window.location.href = `${page}?sala=${encodeURIComponent(code)}${extra}`;
+      }
+
+      document.getElementById("enter-host").addEventListener("click", () => go("apresentador.html"));
+      document.getElementById("enter-p1").addEventListener("click", () => go("participante.html", "&slot=p1"));
+      document.getElementById("enter-p2").addEventListener("click", () => go("participante.html", "&slot=p2"));
+      document.getElementById("enter-tv").addEventListener("click", () => go("tv.html"));
+
+      const tbody = document.getElementById("preview-ladder");
+      window.QUIZ_CONFIG.PRIZE_LADDER.forEach((step, idx) => {
+        const snap = window.getPrizeSnapshot(idx, window.QUIZ_CONFIG.DEFAULT_PRIZE_POOL_TOTAL);
+        const tr = document.createElement("tr");
+        if (snap.isMillion) tr.className = "million-row";
+        tr.innerHTML = `
+          <td>Fase ${step.phase} (${step.level})</td>
+          <td>${window.QuizUtils.formatGamePrize(step.game)}</td>
+          <td class="text-gold fw-800">${window.QuizUtils.formatBRL(snap.questionReal)}</td>
+          <td class="${snap.isMillion ? "text-red fw-800" : "text-muted"}">${snap.isMillion ? "PERDE TUDO (R$ 0,00)" : window.QuizUtils.formatBRL(snap.wrongReal)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>

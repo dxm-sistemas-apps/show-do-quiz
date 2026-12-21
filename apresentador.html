@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#040b24" />
+  <title>Apresentador — Show do Quiz v3</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon-192.png" type="image/png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="has-bottom-nav">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">🎙️</div>
+      <div style="min-width:0;">
+        <div class="topbar-title">APRESENTADOR</div>
+        <div class="topbar-sub">SALA: <span id="top-room-code">---</span> • <span id="top-mode">LOCAL</span></div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a href="tv.html" id="top-btn-tv" class="icon-btn" target="_blank" rel="noopener" title="Abrir Telão / TV em nova aba">📺</a>
+      <button type="button" class="icon-btn" id="btn-sound" title="Ativar/Desativar som">🔊</button>
+      <a href="index.html" class="icon-btn" title="Voltar ao início">🏠</a>
+    </div>
+  </header>
+  <div id="mode-banner" class="mode-banner local">CARREGANDO...</div>
+
+  <main class="app-container">
+    <!-- Alarme de segurança no celular do apresentador quando termina a Ajuda Virtual (1m30s) -->
+    <div id="host-virtual-alarm" class="host-alarm-bar hidden">
+      <div id="host-virtual-alarm-text" class="fw-800" style="font-size:0.88rem;">⏰ FIM DA AJUDA VIRTUAL!</div>
+      <button type="button" id="btn-silence-host-alarm" class="btn btn-gold btn-sm mt-1">🔇 SILENCIAR ALARME</button>
+    </div>
+
+    <!-- ==================== ABA 1: AO VIVO ==================== -->
+    <section id="tab-live" class="tab-panel">
+      <!-- Status rápido dos 2 jogadores -->
+      <div class="grid-2 mb-2" id="live-player-cards"></div>
+
+      <!-- Painel de controle do sorteio / rodada -->
+      <div class="card mb-2" id="host-control-card">
+        <div class="flex items-center justify-between flex-wrap gap-1 mb-2">
+          <h2 class="section-title" style="margin:0;">🎬 CONTROLE DA RODADA</h2>
+          <span class="badge badge-gold" id="host-round-badge">AGUARDANDO INÍCIO</span>
+        </div>
+
+        <div class="field" style="margin-bottom:8px;">
+          <label for="draw-mode-select">MODO DE SORTEIO</label>
+          <select id="draw-mode-select" class="select">
+            <option value="auto">AUTOMÁTICO POR NÍVEL (mesma se igual / 1 cada se diferente)</option>
+            <option value="p1">ENVIAR APENAS PARA P1 (manual)</option>
+            <option value="p2">ENVIAR APENAS PARA P2 (manual)</option>
+          </select>
+        </div>
+
+        <div id="draw-plan-box" class="card-soft mb-2" style="font-size:0.78rem;border-color:rgba(251,191,36,0.45);"></div>
+
+        <div id="phase-warning" class="hidden" style="background:rgba(245,158,11,0.18);border:1px solid #f59e0b;border-radius:10px;padding:7px 10px;font-size:0.76rem;color:#fde68a;margin-bottom:8px;"></div>
+
+        <div class="flex flex-col gap-1">
+          <button type="button" id="btn-draw-question" class="btn btn-gold btn-lg w-full">🎲 SORTEAR E ENVIAR PERGUNTA</button>
+          <div class="grid-2 hidden" id="active-round-btns">
+            <button type="button" id="btn-end-timer" class="btn btn-secondary">⏰ ENCERRAR 60s</button>
+            <button type="button" id="btn-reveal" class="btn btn-success">✅ REVELAR RESULTADO</button>
+          </div>
+          <button type="button" id="btn-cancel-round" class="btn btn-danger btn-sm hidden">✖️ CANCELAR RODADA SEM ALTERAR PLACAR</button>
+        </div>
+      </div>
+
+      <!-- Pergunta(s) atual(is) + Gabarito exclusivo do apresentador -->
+      <div class="card hidden" id="host-question-box">
+        <div class="timer-wrap mb-2">
+          <div class="timer-row">
+            <span class="badge badge-info" id="host-q-mode-badge">MESMA PERGUNTA</span>
+            <span class="text-dim fw-800" style="font-size:0.7rem;" id="host-q-sub-label">TEMPO PARA PENSAR</span>
+            <span class="timer-num" id="host-timer-num">60s</span>
+          </div>
+          <div class="timer-track"><div class="timer-fill" id="host-timer-fill"></div></div>
+        </div>
+
+        <div id="host-timeup-banner" class="timeup-banner hidden">
+          ⏰ FIM DOS 60s PARA PENSAR! AGUARDANDO PARTICIPANTE(S) RESPONDEREM...
+        </div>
+
+        <div id="host-questions-render" class="mt-2"></div>
+
+        <div id="host-all-answered-alert" class="hidden mt-2" style="background:rgba(34,197,94,0.2);border:1.5px solid #22c55e;border-radius:12px;padding:10px;text-align:center;font-size:0.82rem;font-weight:900;color:#bbf7d0;">
+          🎉 TODOS OS PARTICIPANTES JÁ RESPONDERAM / AGIRAM! CLIQUE EM "REVELAR RESULTADO".
+        </div>
+      </div>
+
+      <!-- Resumo de Fim de Jogo -->
+      <div class="card hidden mt-2" id="host-finished-card">
+        <h2 class="section-title">🏆 RESULTADO FINAL DA PARTIDA</h2>
+        <div id="host-finished-summary"></div>
+        <button type="button" id="btn-new-match-from-summary" class="btn btn-gold w-full mt-2">🔄 INICIAR NOVA PARTIDA</button>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 2: ESPELHOS AO VIVO ==================== -->
+    <section id="tab-mirrors" class="tab-panel hidden">
+      <div class="flex items-center justify-between gap-1 mb-2 flex-wrap">
+        <h2 class="section-title" style="margin:0;">📲 TELAS DOS PARTICIPANTES AO VIVO</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-layout">⇅ EMPILHAR</button>
+      </div>
+      <p class="text-dim mb-2" style="font-size:0.74rem;margin-top:0;">
+        Espelhamento em tempo real: mostra exatamente a pergunta daquele nível, timer de 60s, cronômetro da Ajuda Virtual (1m30s), cartas sorteadas, opções eliminadas e resposta enviada. A marcação <strong class="text-green">✓</strong> só aparece para você.
+      </p>
+      <div class="mirrors-grid" id="mirrors-grid">
+        <div class="phone-frame p1-accent" id="mirror-frame-p1"></div>
+        <div class="phone-frame p2-accent" id="mirror-frame-p2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 3: BANCO DE PERGUNTAS ==================== -->
+    <section id="tab-questions" class="tab-panel hidden">
+      <div class="card mb-2">
+        <div class="flex items-center justify-between flex-wrap gap-1 mb-2">
+          <h2 class="section-title" style="margin:0;">📚 BANCO DE PERGUNTAS</h2>
+          <span class="badge badge-gold" id="q-total-badge">0 PERGUNTAS</span>
+        </div>
+
+        <div class="grid-2 mb-2">
+          <button type="button" id="btn-open-q-modal" class="btn btn-gold">➕ NOVA PERGUNTA</button>
+          <button type="button" id="btn-open-import" class="btn btn-primary">📥 IMPORTAR JSON</button>
+        </div>
+        <div class="grid-3">
+          <button type="button" id="btn-export-q" class="btn btn-secondary btn-sm">📤 EXPORTAR</button>
+          <button type="button" id="btn-reset-used" class="btn btn-secondary btn-sm">🔄 ZERAR USADAS</button>
+          <button type="button" id="btn-seed-samples" class="btn btn-outline-gold btn-sm">✨ +40 PADRÃO</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="phase-tabs mb-2" id="q-phase-tabs">
+          <button type="button" class="phase-tab active" data-phase="0">TODAS</button>
+          <button type="button" class="phase-tab" data-phase="1">FASE 1</button>
+          <button type="button" class="phase-tab" data-phase="2">FASE 2</button>
+          <button type="button" class="phase-tab" data-phase="3">FASE 3</button>
+          <button type="button" class="phase-tab" data-phase="4">FASE 4 (1M)</button>
+        </div>
+        <input id="q-search-input" type="text" class="input mb-2" placeholder="🔍 Buscar pergunta ou categoria..." />
+        <div id="q-list-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ABA 4: CONFIGURAÇÕES E LINKS ==================== -->
+    <section id="tab-settings" class="tab-panel hidden">
+      <div class="card mb-2">
+        <h2 class="section-title">🔗 LINKS DAS TELAS (SALA <span id="cfg-room-label">---</span>)</h2>
+        <div class="mb-2">
+          <div class="text-blue fw-800" style="font-size:0.74rem;">PARTICIPANTE 1 (P1):</div>
+          <div class="link-box mt-1" id="link-p1"></div>
+          <div class="flex gap-1 mt-1">
+            <button type="button" class="btn btn-secondary btn-sm flex-1" id="copy-p1">📋 COPIAR</button>
+            <a class="btn btn-success btn-sm flex-1" id="wa-p1" target="_blank" rel="noopener">💬 WHATSAPP</a>
+          </div>
+        </div>
+        <div>
+          <div class="text-gold fw-800" style="font-size:0.74rem;">PARTICIPANTE 2 (P2):</div>
+          <div class="link-box mt-1" id="link-p2"></div>
+          <div class="flex gap-1 mt-1">
+            <button type="button" class="btn btn-secondary btn-sm flex-1" id="copy-p2">📋 COPIAR</button>
+            <a class="btn btn-success btn-sm flex-1" id="wa-p2" target="_blank" rel="noopener">💬 WHATSAPP</a>
+          </div>
+        </div>
+        <div class="mt-2" style="padding-top:10px;border-top:1px solid var(--border-soft);">
+          <div class="fw-800" style="font-size:0.74rem;color:#ddd6fe;">📺 TELÃO / TV (ESPECTADOR — SEM SPOILERS):</div>
+          <div class="link-box mt-1" id="link-tv"></div>
+          <div class="flex gap-1 mt-1">
+            <button type="button" class="btn btn-secondary btn-sm flex-1" id="copy-tv">📋 COPIAR</button>
+            <a class="btn btn-primary btn-sm flex-1" id="open-tv" target="_blank" rel="noopener">↗️ ABRIR TV</a>
+            <a class="btn btn-success btn-sm flex-1" id="wa-tv" target="_blank" rel="noopener">💬 WHATSAPP</a>
+          </div>
+          <div class="text-dim mt-1" style="font-size:0.68rem;">Abra este link em uma Smart TV, projetor ou notebook ligado no HDMI.</div>
+        </div>
+      </div>
+
+      <div class="card mb-2">
+        <h2 class="section-title">⚙️ PARÂMETROS DA PARTIDA</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cfg-p1-name">NOME DO P1</label>
+            <input id="cfg-p1-name" class="input" type="text" maxlength="24" />
+          </div>
+          <div class="field">
+            <label for="cfg-p2-name">NOME DO P2</label>
+            <input id="cfg-p2-name" class="input" type="text" maxlength="24" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cfg-prize-pool">PRÊMIO TOTAL (DIVIDIDO P/ 2)</label>
+            <input id="cfg-prize-pool" class="input" type="number" min="2" step="10" />
+            <span class="text-dim" style="font-size:0.68rem;" id="cfg-prize-hint">Até R$ 500,00 por participante</span>
+          </div>
+          <div class="field">
+            <label for="cfg-skips">PULOS POR PARTICIPANTE</label>
+            <input id="cfg-skips" class="input" type="number" min="0" max="5" step="1" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="cfg-max-time">TEMPO PENSAR (SEG)</label>
+            <input id="cfg-max-time" class="input" type="number" min="15" max="180" step="5" />
+          </div>
+          <div class="field">
+            <label for="cfg-virtual-time">AJUDA VIRTUAL (SEG)</label>
+            <input id="cfg-virtual-time" class="input" type="number" min="30" max="300" step="15" />
+          </div>
+        </div>
+        <label class="check-row" for="cfg-lock-helps">
+          <input id="cfg-lock-helps" type="checkbox" checked />
+          <span>Após encerrar os 60s de pensar, bloquear pulo/cartas/virtual (mantém Responder e Parar liberados)</span>
+        </label>
+        <button type="button" id="btn-save-settings" class="btn btn-gold w-full">💾 SALVAR CONFIGURAÇÕES</button>
+      </div>
+
+      <div class="card mb-2">
+        <h2 class="section-title">🔄 REINICIAR / MANUTENÇÃO</h2>
+        <div class="grid-2">
+          <button type="button" id="btn-reset-match" class="btn btn-danger">🔁 ZERAR PARTIDA</button>
+          <button type="button" id="btn-clear-all-q" class="btn btn-secondary">🗑️ LIMPAR PERGUNTAS</button>
+        </div>
+        <p class="text-dim mt-2" style="font-size:0.72rem;margin-bottom:0;">
+          "Zerar Partida" coloca P1 e P2 de volta na Fase 1 (R$ 1.000 fictício = R$ 0,50 real), restaura pulos e ajudas, e mantém o banco de perguntas intacto.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">📊 TABELA PROPORCIONAL ATUAL (POR PARTICIPANTE)</h2>
+        <div style="overflow-x:auto;">
+          <table class="ladder-table">
+            <thead>
+              <tr><th>Fase</th><th>Jogo</th><th>Real (Cada)</th><th>Se Errar</th></tr>
+            </thead>
+            <tbody id="cfg-ladder-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Adicionar / Editar Pergunta -->
+  <div class="modal-overlay" id="modal-question">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modal-q-title">NOVA PERGUNTA</h3>
+      <form id="form-question">
+        <input type="hidden" id="fq-id" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="fq-phase">FASE</label>
+            <select id="fq-phase" class="select" required>
+              <option value="1">Fase 1 (1 mil a 5 mil)</option>
+              <option value="2">Fase 2 (10 mil a 80 mil)</option>
+              <option value="3">Fase 3 (100 mil a 500 mil)</option>
+              <option value="4">Fase 4 (1 Milhão)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fq-cat">CATEGORIA (OPCIONAL)</label>
+            <input id="fq-cat" class="input" type="text" placeholder="Ex.: História" maxlength="32" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fq-text">ENUNCIADO DA PERGUNTA</label>
+          <textarea id="fq-text" class="textarea" required placeholder="Digite a pergunta..."></textarea>
+        </div>
+
+        <div class="field"><label for="fq-opt0">ALTERNATIVA A</label><input id="fq-opt0" class="input" type="text" required /></div>
+        <div class="field"><label for="fq-opt1">ALTERNATIVA B</label><input id="fq-opt1" class="input" type="text" required /></div>
+        <div class="field"><label for="fq-opt2">ALTERNATIVA C</label><input id="fq-opt2" class="input" type="text" required /></div>
+        <div class="field"><label for="fq-opt3">ALTERNATIVA D</label><input id="fq-opt3" class="input" type="text" required /></div>
+
+        <div class="field">
+          <label for="fq-correct">ALTERNATIVA CORRETA (GABARITO)</label>
+          <select id="fq-correct" class="select" required>
+            <option value="0">A</option>
+            <option value="1">B</option>
+            <option value="2">C</option>
+            <option value="3">D</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fq-hint">OBSERVAÇÃO / CURIOSIDADE (SÓ APRESENTADOR)</label>
+          <input id="fq-hint" class="input" type="text" placeholder="Anotação opcional visível só para você" maxlength="160" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="btn-close-q-modal">CANCELAR</button>
+          <button type="submit" class="btn btn-gold">💾 SALVAR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Importar JSON -->
+  <div class="modal-overlay" id="modal-import">
+    <div class="modal-card">
+      <h3 class="modal-title">📥 IMPORTAR PERGUNTAS (JSON)</h3>
+      <p class="text-muted" style="font-size:0.78rem;margin:0 0 8px;">
+        Envie um arquivo <code>.json</code> ou cole o array abaixo. Formato de cada item:
+        <code>{"phase":1,"text":"...","options":["A","B","C","D"],"correctIndex":0,"category":"...","hint":"..."}</code>
+      </p>
+      <input id="import-file-input" type="file" accept=".json,application/json" class="input mb-2" />
+      <textarea id="import-json-text" class="textarea" style="min-height:130px;font-family:monospace;font-size:0.75rem;" placeholder='[ {"phase": 1, "text": "Qual...", "options": ["...","...","...","..."], "correctIndex": 2} ]'></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-close-import">FECHAR</button>
+        <button type="button" class="btn btn-gold" id="btn-confirm-import">IMPORTAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Expandir Espelho -->
+  <div class="modal-overlay" id="modal-mirror-zoom">
+    <div class="modal-card">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="modal-title" style="margin:0;" id="zoom-title">ESPELHO</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-close-zoom">FECHAR</button>
+      </div>
+      <div id="zoom-body"></div>
+    </div>
+  </div>
+
+  <!-- Navegação inferior fixa -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" data-tab="live">
+      <span class="nav-icon">🎬</span>
+      <span>AO VIVO</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="mirrors">
+      <span class="nav-icon">📱</span>
+      <span>ESPELHOS</span>
+      <span id="nav-mirror-dot" class="nav-dot hidden"></span>
+    </button>
+    <button type="button" class="nav-item" data-tab="questions">
+      <span class="nav-icon">📚</span>
+      <span>PERGUNTAS</span>
+    </button>
+    <button type="button" class="nav-item" data-tab="settings">
+      <span class="nav-icon">⚙️</span>
+      <span>CONFIG</span>
+    </button>
+  </nav>
+
+  <!-- Firebase Compat SDK (só é ativado quando js/firebase-config.js estiver preenchido) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/sample-questions.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/host.js"></script>
+</body>
+</html>

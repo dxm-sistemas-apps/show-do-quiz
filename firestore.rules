@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Regras práticas para eventos/família em sala fechada por código.
+    // IMPORTANTE: Não armazene dados sensíveis aqui. Para produção aberta na internet,
+    // adicione Firebase Authentication (ex.: anônimo ou e-mail do apresentador)
+    // e restrinja gravação em /questions apenas ao UID do apresentador.
+    match /rooms/{roomId} {
+      allow read, write: if roomId.size() >= 3 && roomId.size() <= 20;
+
+      match /players/{slot} {
+        allow read, write: if slot in ['p1', 'p2'];
+      }
+
+      match /questions/{qId} {
+        allow read, write: if roomId.size() >= 3 && roomId.size() <= 20;
+      }
+    }
+  }
+}
