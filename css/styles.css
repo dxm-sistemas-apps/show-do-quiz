@@ -2381,3 +2381,39 @@ body[data-theme="natal"] .tv-opt {
   background: linear-gradient(90deg, #14532d 0%, #166534 100%) !important;
   border-color: rgba(253, 230, 138, 0.65) !important;
 }
+
+/* ---------------- v17: Piscar 3s na resposta marcada após revelar ---------------- */
+.option-btn.reveal-blink-correct {
+  animation: blinkGreen3s 0.45s ease-in-out 7 !important;
+  border-color: #dcfce7 !important;
+}
+.option-btn.reveal-blink-wrong {
+  animation: blinkRed3s 0.45s ease-in-out 7 !important;
+  border-color: #fecaca !important;
+}
+@keyframes blinkGreen3s {
+  0%, 100% {
+    background: linear-gradient(90deg, #15803d 0%, #22c55e 100%);
+    box-shadow: 0 0 28px rgba(34, 197, 94, 0.95);
+    transform: scale(1.01);
+  }
+  50% {
+    background: linear-gradient(90deg, #86efac 0%, #4ade80 100%);
+    color: #052e16;
+    box-shadow: 0 0 42px rgba(134, 239, 172, 1);
+    transform: scale(1.02);
+  }
+}
+@keyframes blinkRed3s {
+  0%, 100% {
+    background: linear-gradient(90deg, #991b1b 0%, #ef4444 100%);
+    box-shadow: 0 0 28px rgba(239, 68, 68, 0.95);
+    transform: scale(1.01);
+  }
+  50% {
+    background: linear-gradient(90deg, #fca5a5 0%, #f87171 100%);
+    color: #450a0a;
+    box-shadow: 0 0 42px rgba(248, 113, 113, 1);
+    transform: scale(1.02);
+  }
+}
