@@ -178,6 +178,7 @@
       return;
     }
     room = data;
+    U.applyTheme((room && room.uiTheme) || U.getSavedTheme());
     renderLive();
     renderMirrors();
     renderCfgLadder();
@@ -731,8 +732,9 @@
           </div>
           <div class="mirror-lifelines mt-1">
             <span class="mini-pill">P:${p.skipsLeft}/${U.getPlayerStats(p, room).skipsTotal}</span>
-            <span class="mini-pill ${p.cardsUsed ? "used" : ""}">🃏${(p.cardUsedValue || p.cardDrawn) ? `[${p.cardUsedValue || p.cardDrawn}]` : ""}${p.cardUsedRound ? " R" + p.cardUsedRound : ""}</span>
-            <span class="mini-pill ${p.virtualUsed ? "used" : ""}">🔎${p.virtualUsedRound ? " R" + p.virtualUsedRound : ""}</span>
+            <span class="mini-pill ${(typeof p.cardsLeft === "number" ? p.cardsLeft : (p.cardsUsed ? 0 : 2)) <= 0 ? "used" : ""}">🃏${typeof p.cardsLeft === "number" ? p.cardsLeft : (p.cardsUsed ? 0 : 2)}/2</span>
+            <span class="mini-pill ${p.virtualUsed ? "used" : ""}">🔎${p.virtualUsed ? "0/1" : "1/1"}</span>
+            ${p.helpUsedThisRound ? `<span class="mini-pill" style="background:rgba(251,191,36,0.28);color:#fde047;">⚡AJUDA</span>` : ""}
             <span class="mini-pill">✓${U.getPlayerStats(p, room).correctCount}</span>
           </div>
         </div>
@@ -1605,6 +1607,8 @@
     document.getElementById("cfg-max-time").value = room.maxTimeSec || CFG.DEFAULT_MAX_TIME_SEC;
     document.getElementById("cfg-virtual-time").value = room.virtualTimeSec || CFG.DEFAULT_VIRTUAL_HELP_SEC;
     document.getElementById("cfg-skips").value = typeof room.initialSkips === "number" ? room.initialSkips : CFG.DEFAULT_SKIPS;
+    const themeSel = document.getElementById("cfg-ui-theme");
+    if (themeSel) themeSel.value = room.uiTheme || U.getSavedTheme();
   }
 
   document.getElementById("btn-save-settings").addEventListener("click", async () => {
@@ -1616,7 +1620,10 @@
     const virtualTimeSec = Math.max(30, Math.min(300, Number(document.getElementById("cfg-virtual-time").value) || 90));
     const initialSkips = Math.max(0, Math.min(5, Number(document.getElementById("cfg-skips").value)));
 
-    await sync.updateRoom({ prizePoolTotal, maxTimeSec, virtualTimeSec, initialSkips });
+    const themeSel = document.getElementById("cfg-ui-theme");
+    const uiTheme = themeSel ? themeSel.value : "default";
+    U.applyTheme(uiTheme);
+    await sync.updateRoom({ prizePoolTotal, maxTimeSec, virtualTimeSec, initialSkips, uiTheme });
     await sync.updatePlayer("p1", { name: p1Name });
     await sync.updatePlayer("p2", { name: p2Name });
     U.showToast("Configurações salvas!", "success");

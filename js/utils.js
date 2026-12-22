@@ -113,6 +113,21 @@ window.QuizUtils = {
     return clean;
   },
 
+
+  applyTheme(themeId) {
+    const allowed = ["default", "milhao", "natal"];
+    const t = allowed.includes(themeId) ? themeId : "default";
+    document.body.setAttribute("data-theme", t);
+    try { localStorage.setItem("quiz_ui_theme", t); } catch {}
+    return t;
+  },
+  getSavedTheme() {
+    try {
+      const t = localStorage.getItem("quiz_ui_theme") || "default";
+      return ["default", "milhao", "natal"].includes(t) ? t : "default";
+    } catch { return "default"; }
+  },
+
   uid(prefix = "id") {
     return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
   },

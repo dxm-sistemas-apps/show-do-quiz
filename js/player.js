@@ -155,6 +155,7 @@
     const prevRound = room ? room.roundId : null;
     const prevTimerStarted = room ? room.timerStarted : false;
     room = data;
+    U.applyTheme((room && room.uiTheme) || U.getSavedTheme());
 
     if (room && room.status === "question_active" && room.roundId !== prevRound) {
       localSelected = null;

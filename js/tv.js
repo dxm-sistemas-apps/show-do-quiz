@@ -103,6 +103,7 @@
     const prevStatus = room ? room.status : null;
     const prevRound = room ? room.roundId : null;
     room = data;
+    U.applyTheme((room && room.uiTheme) || U.getSavedTheme());
 
     document.getElementById("tv-conn-dot").classList.toggle("on", Boolean(room));
 
