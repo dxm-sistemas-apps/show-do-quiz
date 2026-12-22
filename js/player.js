@@ -180,7 +180,11 @@
       if (room.roundId) {
         window.__revealBlinkRoundId = room.roundId;
         window.__revealBlinkExpiresAt = Date.now() + 3000;
-        setTimeout(() => { render(); }, 3050);
+        setTimeout(() => {
+          window.__revealBlinkRoundId = null;
+          window.__revealBlinkExpiresAt = 0;
+          render();
+        }, 3050);
       }
     }
     render();
@@ -430,8 +434,16 @@
     const revealBanner = document.getElementById("p-reveal-banner");
     const finView = document.getElementById("p-finished-view");
 
+    // Se errou na revelação atual, pisca a alternativa em vermelho por 3s antes de exibir o card final
+    const blinkWrongNow = Boolean(
+      room.status === "revealed" &&
+      me.status === "wrong" &&
+      window.__revealBlinkRoundId === room.roundId &&
+      Date.now() < (window.__revealBlinkExpiresAt || 0)
+    );
+
     // Fim de jogo individual
-    if (isFinished()) {
+    if (isFinished() && !blinkWrongNow) {
       waitView.classList.add("hidden");
       qView.classList.add("hidden");
       revealBanner.classList.add("hidden");
@@ -530,7 +542,7 @@
           if (blinkActive && pickedIdx === idx) cls += " reveal-blink-correct";
         } else if (pickedIdx === idx && idx !== myRev.correctIndex) {
           cls += " wrong";
-          if (blinkActive) cls += " reveal-blink-wrong";
+          if (blinkActive || blinkWrongNow) cls += " reveal-blink-wrong";
         }
       } else if (isSel && previewRight !== null) {
         cls += (idx === previewRight) ? " correct" : " wrong";
