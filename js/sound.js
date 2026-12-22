@@ -41,21 +41,29 @@ window.QuizSound = (function () {
     return audioCache[kind];
   }
 
-  function tryPlayMp3(kind) {
+  function tryPlayMp3(kind, onEnded = null) {
     const a = getMp3Player(kind);
     if (!a) return false;
     try {
+      a.onended = null;
+      if (typeof onEnded === "function") {
+        a.onended = () => {
+          a.onended = null;
+          onEnded();
+        };
+      }
       a.pause();
       a.currentTime = 0;
       const p = a.play();
       if (p && typeof p.catch === "function") {
         p.catch(() => {
-          // Se o MP3 ainda não existir ou falhar, toca o fallback sintetizado
+          a.onended = null;
           playSynth(kind);
         });
       }
       return true;
     } catch {
+      a.onended = null;
       return false;
     }
   }
@@ -252,13 +260,13 @@ window.QuizSound = (function () {
         }
       } catch {}
     },
-    play(kind) {
+    play(kind, onEnded = null) {
       if (muted) return;
       if (tvOnlyMode && MP3_MAP[kind]) {
-        tryPlayMp3(kind);
+        tryPlayMp3(kind, onEnded);
         return;
       }
-      if (!tryPlayMp3(kind)) {
+      if (!tryPlayMp3(kind, onEnded)) {
         playSynth(kind);
       }
     },

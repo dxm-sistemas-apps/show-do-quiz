@@ -38,11 +38,25 @@
     btnSound.textContent = Sound.isMuted() ? "🔇 SOM TV" : "🔊 SOM TV";
   }
   refreshSoundBtn();
+  let openingPlayed = false;
+  function playOpeningSequence() {
+    if (openingPlayed || Sound.isMuted()) return;
+    openingPlayed = true;
+    Sound.play("opening", () => {
+      Sound.play("valendo");
+    });
+  }
+
   btnSound.addEventListener("click", () => {
     Sound.unlock();
     Sound.toggleMute();
     refreshSoundBtn();
-    if (!Sound.isMuted()) U.showToast("Som da TV ativado!", "success", 2000);
+    if (!Sound.isMuted()) {
+      U.showToast("Som da TV ativado!", "success", 2000);
+      if (room && !openingPlayed) {
+        playOpeningSequence();
+      }
+    }
   });
 
   const btnFull = document.getElementById("tv-btn-fullscreen");
@@ -106,21 +120,17 @@
     const prevRound = room ? room.roundId : null;
     room = data;
     if (wasNull && room) {
-      Sound.play("opening");
+      playOpeningSequence();
     }
     U.applyTheme((room && room.uiTheme) || U.getSavedTheme());
 
     document.getElementById("tv-conn-dot").classList.toggle("on", Boolean(room));
 
-    const prevTimerStarted = room ? room.timerStarted : false;
     if (room && room.status === "question_active" && room.roundId !== prevRound) {
       timeUpAlertedRoundId = null;
       Sound.stopVirtualAlarm();
       tvAlarmPlaying = false;
       Sound.play("question");
-    }
-    if (room && room.status === "question_active" && room.timerStarted && !prevTimerStarted) {
-      Sound.play("valendo");
     }
     if (room && room.status === "revealed" && prevStatus !== "revealed") {
       Sound.stopVirtualAlarm();
