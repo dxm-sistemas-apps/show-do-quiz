@@ -18,7 +18,14 @@ const ASSETS = [
   "./js/tv.js",
   "./js/study.js",
   "./assets/icon-192.png",
-  "./assets/icon-512.png"
+  "./assets/icon-512.png",
+  "./assets/sounds/abertura.mp3",
+  "./assets/sounds/pergunta.mp3",
+  "./assets/sounds/errou.mp3",
+  "./assets/sounds/tempo.mp3",
+  "./assets/sounds/parabens.mp3",
+  "./assets/sounds/sera.mp3",
+  "./assets/sounds/acertou.mp3"
 ];
 
 self.addEventListener("install", (event) => {
