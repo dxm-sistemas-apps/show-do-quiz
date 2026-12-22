@@ -299,7 +299,8 @@
     processingActions.add(act.id);
     try {
       const correctIdx = Number(secret.correctIndex);
-      if (act.type === "cards" && !p.cardsUsed) {
+      const cardsLeft = typeof p.cardsLeft === "number" ? p.cardsLeft : (p.cardsUsed ? 0 : 2);
+      if (act.type === "cards" && cardsLeft > 0 && !p.helpUsedThisRound) {
         const card = CFG.CARDS_DECK[Math.floor(Math.random() * CFG.CARDS_DECK.length)];
         const count = card === "X" ? 0 : Number(card);
         const alreadyElim = Array.isArray(p.eliminatedOptions) ? p.eliminatedOptions : [];
@@ -310,8 +311,13 @@
         if (selectedIndex !== null && eliminatedOptions.includes(selectedIndex)) {
           selectedIndex = null;
         }
+        const nextCardsLeft = Math.max(0, cardsLeft - 1);
+        const nextCardsUsedCount = (Number(p.cardsUsedCount) || 0) + 1;
         await sync.updatePlayer(slot, {
-          cardsUsed: true,
+          cardsLeft: nextCardsLeft,
+          cardsUsedCount: nextCardsUsedCount,
+          cardsUsed: nextCardsLeft === 0,
+          helpUsedThisRound: true,
           cardUsedRound: room.roundNumber || 1,
           cardUsedValue: card,
           cardDrawn: card,
@@ -502,6 +508,8 @@
         cardDrawn: null,
         cardSlot: null,
         eliminatedOptions: [],
+        helpUsedThisRound: false,
+        bonusAnswerEndTs: 0,
         virtualActive: false,
         virtualTimerStartedAt: 0,
         virtualTimerEndTs: 0,
@@ -1564,15 +1572,24 @@
   const poolInput = document.getElementById("cfg-prize-pool");
   function parseBRLInput(raw) {
     const digits = String(raw || "").replace(/\D/g, "");
-    if (!digits) return CFG.DEFAULT_PRIZE_POOL_TOTAL;
-    return Math.max(2, Number(digits) / 100);
+    if (!digits) return null;
+    return Number(digits) / 100;
   }
   function formatBRLField(val) {
-    return U.formatBRL(Math.max(2, Number(val) || CFG.DEFAULT_PRIZE_POOL_TOTAL));
+    if (val === null || val === undefined || val === "") return "";
+    const num = Number(val);
+    if (!Number.isFinite(num)) return "";
+    return U.formatBRL(num);
   }
   poolInput.addEventListener("input", () => {
-    const v = parseBRLInput(poolInput.value);
-    poolInput.value = formatBRLField(v);
+    const digits = String(poolInput.value || "").replace(/\D/g, "");
+    if (!digits) {
+      poolInput.value = "";
+      document.getElementById("cfg-prize-hint").textContent = "Digite o valor total (ex.: R$ 1.000,00)";
+      return;
+    }
+    const v = Number(digits) / 100;
+    poolInput.value = U.formatBRL(v);
     document.getElementById("cfg-prize-hint").textContent = `Até ${U.formatBRL(v / 2)} por participante`;
   });
 
@@ -1591,7 +1608,8 @@
   document.getElementById("btn-save-settings").addEventListener("click", async () => {
     const p1Name = document.getElementById("cfg-p1-name").value.trim().toUpperCase() || "PARTICIPANTE 1";
     const p2Name = document.getElementById("cfg-p2-name").value.trim().toUpperCase() || "PARTICIPANTE 2";
-    const prizePoolTotal = parseBRLInput(document.getElementById("cfg-prize-pool").value);
+    const parsedPool = parseBRLInput(document.getElementById("cfg-prize-pool").value);
+    const prizePoolTotal = (parsedPool && parsedPool >= 2) ? parsedPool : CFG.DEFAULT_PRIZE_POOL_TOTAL;
     const maxTimeSec = Math.max(15, Math.min(180, Number(document.getElementById("cfg-max-time").value) || 60));
     const virtualTimeSec = Math.max(30, Math.min(300, Number(document.getElementById("cfg-virtual-time").value) || 90));
     const initialSkips = Math.max(0, Math.min(5, Number(document.getElementById("cfg-skips").value)));

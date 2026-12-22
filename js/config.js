@@ -105,9 +105,13 @@ window.createDefaultPlayer = function (slot, name, skips) {
     levelIndex: 0,
     skipsLeft: typeof skips === "number" ? skips : window.QUIZ_CONFIG.DEFAULT_SKIPS,
     skipsUsedCount: 0,
+    cardsLeft: 2,
+    cardsUsedCount: 0,
     cardsUsed: false,
     cardUsedRound: null,
     cardUsedValue: null,
+    helpUsedThisRound: false,
+    bonusAnswerEndTs: 0,
     virtualUsed: false,
     virtualUsedRound: null,
     status: "waiting", // waiting | reading | answering | virtual_help | answered | skipped | stopped | wrong | correct | winner

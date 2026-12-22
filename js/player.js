@@ -475,8 +475,9 @@
     const isRevealed = room.status === "revealed" && myRev;
     const isLocked = ["answered", "skipped"].includes(me.status);
     const canAnswer = room.status === "question_active" && !isLocked;
-    const lockHelpsAfter60 = room.lockHelpsAfterTimer !== false;
-    const canUseHelps = canAnswer && !snap.isMillion && (!isTimeUp || !lockHelpsAfter60);
+    const cardsLeft = typeof me.cardsLeft === "number" ? me.cardsLeft : (me.cardsUsed ? 0 : 2);
+    const helpAlreadyUsedRound = Boolean(me.helpUsedThisRound);
+    const canUseHelps = canAnswer && !snap.isMillion && !helpAlreadyUsedRound;
 
     const pm = U.phaseMeta(myQ.phase);
     document.getElementById("p-q-phase-badge").textContent = `${pm.name} • N${myQ.levelIndex + 1}/16 (${U.formatBRL(snap.questionReal)})`;
@@ -561,8 +562,8 @@
     btnSkip.classList.toggle("hidden", snap.isMillion);
 
     const btnCards = document.getElementById("btn-cards");
-    document.getElementById("ll-cards-label").textContent = me.cardsUsed ? "USADA" : "CARTAS";
-    btnCards.disabled = !canUseHelps || me.cardsUsed;
+    document.getElementById("ll-cards-label").textContent = cardsLeft > 0 ? `CARTAS (${cardsLeft})` : "USADA";
+    btnCards.disabled = !canUseHelps || cardsLeft <= 0;
     btnCards.classList.toggle("hidden", snap.isMillion);
 
     const vSec = getVirtualDurationSec();
@@ -681,7 +682,8 @@
 
   const modalCards = document.getElementById("modal-cards");
   document.getElementById("btn-cards").addEventListener("click", () => {
-    if (!me || me.cardsUsed || me.levelIndex >= 15) return;
+    const cLeft = typeof (me && me.cardsLeft) === "number" ? me.cardsLeft : (me && me.cardsUsed ? 0 : 2);
+    if (!me || cLeft <= 0 || me.helpUsedThisRound || me.levelIndex >= 15) return;
     document.querySelectorAll("#cards-deck-grid .playing-card").forEach((c) => {
       c.disabled = false;
       c.className = "playing-card";
@@ -696,7 +698,8 @@
 
   document.querySelectorAll("#cards-deck-grid .playing-card").forEach((cardBtn) => {
     cardBtn.addEventListener("click", async () => {
-      if (!me || me.cardsUsed || awaitingCardActionId) return;
+      const cLeft = typeof (me && me.cardsLeft) === "number" ? me.cardsLeft : (me && me.cardsUsed ? 0 : 2);
+      if (!me || cLeft <= 0 || me.helpUsedThisRound || awaitingCardActionId) return;
       Sound.unlock();
       const chosenSlot = Number(cardBtn.dataset.slot);
       document.querySelectorAll("#cards-deck-grid .playing-card").forEach((c) => { c.disabled = true; });
@@ -720,12 +723,14 @@
       btn.innerHTML = `<span>${cardValue}</span><span class="card-sub">${sub}</span>`;
     }
     document.getElementById("cards-modal-desc").innerHTML = cardValue === "X"
-      ? `<strong class="text-red">SAIU A CARTA X!</strong> Nenhuma alternativa foi eliminada.`
-      : `<strong class="text-gold">SAIU A CARTA ${cardValue}!</strong> ${cardValue} alternativa(s) errada(s) foi(ram) eliminada(s) na sua tela.`;
+      ? `<strong class="text-red">SAIU A CARTA X!</strong> Nenhuma alternativa foi eliminada. (+20s para responder)`
+      : `<strong class="text-gold">SAIU A CARTA ${cardValue}!</strong> ${cardValue} alternativa(s) errada(s) foi(ram) eliminada(s) na sua tela. (+20s para responder)`;
+    const bonusTs = Date.now() + 20000;
+    sync.updatePlayer(slot, { bonusAnswerEndTs: bonusTs }).catch(() => {});
   }
 
   document.getElementById("btn-virtual").addEventListener("click", async () => {
-    if (!me || me.virtualUsed || me.levelIndex >= 15) return;
+    if (!me || me.virtualUsed || me.helpUsedThisRound || me.levelIndex >= 15) return;
     const vSec = getVirtualDurationSec();
     const ok = await U.confirmDialog({
       title: `🔎 AJUDA VIRTUAL (${U.formatMMSS(vSec)})`,
@@ -767,10 +772,13 @@
     if (!me) return;
     Sound.stopVirtualAlarm();
     const expiredNow = Boolean(me.virtualTimerEndTs && Date.now() >= me.virtualTimerEndTs);
+    const bonusEnd = Date.now() + (expiredNow ? 15000 : 20000);
     await sync.updatePlayer(slot, {
       virtualActive: false,
       virtualExpired: expiredNow,
       virtualDismissed: true,
+      helpUsedThisRound: true,
+      bonusAnswerEndTs: bonusEnd,
       status: localSelected !== null ? "answering" : "reading"
     });
     U.showToast("De volta ao jogo! Escolha e confirme sua resposta.", "info");
@@ -815,7 +823,8 @@
       }
     }
 
-    const graceEndTs = room.deadlineTs ? room.deadlineTs + 15000 : 0;
+    const baseGraceTs = room.deadlineTs ? room.deadlineTs + 15000 : 0;
+    const graceEndTs = Math.max(baseGraceTs, Number(me.bonusAnswerEndTs) || 0);
     if (room.status === "question_active" && room.timerStarted !== false && room.deadlineTs > 0 && Date.now() >= graceEndTs && !["answered", "skipped", "stopped", "wrong", "winner"].includes(me.status) && !me.virtualActive) {
       if (!window.__autoStoppedRound || window.__autoStoppedRound !== room.roundId) {
         window.__autoStoppedRound = room.roundId;
