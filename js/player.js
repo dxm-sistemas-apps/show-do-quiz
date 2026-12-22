@@ -140,8 +140,9 @@
   }
 
   function getRemainingSec() {
-    if (!room || room.status !== "question_active" || !room.deadlineTs) return 0;
-    return Math.max(0, (room.deadlineTs - Date.now()) / 1000);
+    if (!room || room.status !== "question_active" || room.timerStarted === false || !room.deadlineTs) return 0;
+    const maxSec = Number(room.maxTimeSec) > 0 ? Number(room.maxTimeSec) : CFG.DEFAULT_MAX_TIME_SEC;
+    return Math.max(0, Math.min(maxSec, (room.deadlineTs - Date.now()) / 1000));
   }
 
   function isFinished() {
@@ -336,13 +337,14 @@
     const poolTotal = getPoolTotal();
     const snap = window.getPrizeSnapshot(me.levelIndex, poolTotal);
     const stats = U.getPlayerStats(me, room);
-    const isTimeUp = room.status === "question_active" && getRemainingSec() <= 0;
+    const timerRunning = room.status === "question_active" && room.timerStarted !== false && room.deadlineTs > 0;
+    const isTimeUp = timerRunning && getRemainingSec() <= 0;
 
     // Header + Foto (sincronizada com apresentador e TV)
     const hdrBrand = document.querySelector(".topbar-brand");
     if (hdrBrand) {
       const existingBadge = hdrBrand.querySelector("#p-top-badge");
-      const newBadgeHtml = U.renderAvatarHtml(me, slot, 34, "").replace('class="player-avatar ', 'id="p-top-badge" class="player-avatar ');
+      const newBadgeHtml = U.renderAvatarHtml(me, slot, 48, "").replace('class="player-avatar ', 'id="p-top-badge" class="player-avatar ');
       if (existingBadge) {
         existingBadge.outerHTML = newBadgeHtml;
       }
@@ -351,7 +353,7 @@
     }
     const heroAv = document.getElementById("p-hero-avatar");
     if (heroAv) {
-      heroAv.innerHTML = U.renderAvatarHtml(me, slot, 48, "tv-avatar");
+      heroAv.innerHTML = U.renderAvatarHtml(me, slot, 72, "tv-avatar");
     }
     document.getElementById("p-top-name").textContent = me.name;
     document.getElementById("p-top-phase").textContent = snap.isWinner
@@ -481,7 +483,7 @@
     const myRev = getMyReveal();
     const isRevealed = room.status === "revealed" && myRev;
     const isLocked = ["answered", "skipped"].includes(me.status);
-    const canAnswer = room.status === "question_active" && !isLocked;
+    const canAnswer = timerRunning && !isLocked;
     const cardsLeft = typeof me.cardsLeft === "number" ? me.cardsLeft : (me.cardsUsed ? 0 : 2);
     const helpAlreadyUsedRound = Boolean(me.helpUsedThisRound);
     const canUseHelps = canAnswer && !snap.isMillion && !helpAlreadyUsedRound;
@@ -493,7 +495,15 @@
     const waitingValendo = room.status === "question_active" && room.timerStarted === false;
     document.getElementById("p-timer-label").textContent = isRevealed ? "ENCERRADA" : (waitingValendo ? "AGUARDANDO VALENDO" : (isTimeUp ? "RESPONDA AGORA!" : "TEMPO P/ PENSAR"));
 
-    document.getElementById("p-timeup-banner").classList.toggle("hidden", !isTimeUp || isRevealed || isLocked);
+    const timeupBannerEl = document.getElementById("p-timeup-banner");
+    const showTimeUp = timerRunning && isTimeUp && !isRevealed && !isLocked;
+    timeupBannerEl.classList.toggle("hidden", !showTimeUp);
+    if (showTimeUp) {
+      const helpRem = Math.max(0, Math.ceil(((room.deadlineTs + 20000) - Date.now()) / 1000));
+      timeupBannerEl.textContent = helpRem > 0
+        ? `⏰ TEMPO ESGOTADO! Você tem ${helpRem}s extras para pedir ajuda (se disponível), responder ou parar.`
+        : `⏰ TEMPO EXTRA DE AJUDA ESGOTADO! Decida agora se responde ou pára.`;
+    }
 
     const elim = Array.isArray(me.eliminatedOptions) ? me.eliminatedOptions : [];
     const optContainer = document.getElementById("p-options-list");
@@ -501,10 +511,13 @@
       const isElim = elim.includes(idx);
       const isSel = !isRevealed && (isLocked ? me.lockedAnswer === idx : localSelected === idx);
       let cls = "option-btn";
+      const previewRight = (myQ && typeof myQ.correctIndex === "number") ? myQ.correctIndex : null;
       if (isElim) cls += " eliminated";
       else if (isRevealed) {
         if (idx === myRev.correctIndex) cls += " correct";
         else if (me.lockedAnswer === idx && idx !== myRev.correctIndex) cls += " wrong";
+      } else if (isSel && previewRight !== null) {
+        cls += (idx === previewRight) ? " correct" : " wrong";
       } else if (isSel) {
         cls += " selected";
       }
@@ -830,26 +843,17 @@
       }
     }
 
-    const baseGraceTs = room.deadlineTs ? room.deadlineTs + 15000 : 0;
-    const graceEndTs = Math.max(baseGraceTs, Number(me.bonusAnswerEndTs) || 0);
-    if (room.status === "question_active" && room.timerStarted !== false && room.deadlineTs > 0 && Date.now() >= graceEndTs && !["answered", "skipped", "stopped", "wrong", "winner"].includes(me.status) && !me.virtualActive) {
-      if (!window.__autoStoppedRound || window.__autoStoppedRound !== room.roundId) {
-        window.__autoStoppedRound = room.roundId;
-        const snap = window.getPrizeSnapshot(me.levelIndex, getPoolTotal());
-        const hist = Array.isArray(me.history) ? me.history.slice() : [];
-        const myQ = getMyQuestion();
-        if (myQ) hist.push({ round: room.roundNumber || 1, phase: myQ.phase, level: me.levelIndex + 1, q: myQ.text, result: "stopped" });
-        Sound.play("stop");
-        sync.updatePlayer(slot, {
-          status: "stopped",
-          payoutGame: snap.stopGame,
-          payoutReal: snap.stopReal,
-          finishedReason: "stopped",
-          lockedAnswer: null,
-          virtualActive: false,
-          history: hist
-        }).catch(() => {});
-        U.showToast("Tempo esgotado (60s + 15s)! Você parou automaticamente.", "warn", 4000);
+    // Parada NÃO é mais automática: após os 60s abre contagem de 20s para pedir ajuda;
+    // depois o participante decide se responde ou pára (ou o apresentador encerra).
+    if (room.status === "question_active" && room.timerStarted !== false && room.deadlineTs > 0 && Date.now() >= room.deadlineTs) {
+      const helpEndTs = room.deadlineTs + 20000;
+      const hRem = Math.max(0, Math.ceil((helpEndTs - Date.now()) / 1000));
+      const tb = document.getElementById("p-timeup-banner");
+      if (tb && !["answered", "skipped", "stopped", "wrong", "winner"].includes(me.status)) {
+        tb.classList.remove("hidden");
+        tb.textContent = hRem > 0
+          ? `⏰ TEMPO ESGOTADO! Você tem ${hRem}s extras para pedir ajuda (se disponível), responder ou parar.`
+          : `⏰ TEMPO EXTRA DE AJUDA ESGOTADO! Decida agora se responde ou pára.`;
       }
     }
     if (room.status === "question_active" && room.timerStarted !== false && room.deadlineTs > 0 && !["answered", "skipped", "stopped", "wrong", "winner"].includes(me.status)) {

@@ -84,8 +84,9 @@
   }
 
   function getRemainingSec() {
-    if (!room || room.status !== "question_active" || !room.deadlineTs) return 0;
-    return Math.max(0, (room.deadlineTs - Date.now()) / 1000);
+    if (!room || room.status !== "question_active" || room.timerStarted === false || !room.deadlineTs) return 0;
+    const maxSec = Number(room.maxTimeSec) > 0 ? Number(room.maxTimeSec) : CFG.DEFAULT_MAX_TIME_SEC;
+    return Math.max(0, Math.min(maxSec, (room.deadlineTs - Date.now()) / 1000));
   }
 
   // ---------------- TOPBAR & BANNER ----------------
@@ -715,7 +716,7 @@
         <div class="card-soft" style="border-color:${slot === "p1" ? "rgba(56,189,248,0.55)" : "rgba(245,158,11,0.55)"};">
           <div class="flex items-center justify-between gap-1">
             <span class="flex items-center gap-1 fw-800" style="font-size:0.76rem;min-width:0;">
-              ${U.renderAvatarHtml(p, slot, 28)}
+              ${U.renderAvatarHtml(p, slot, 44)}
               <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
                 <span class="online-dot ${online ? "on" : ""}"></span> ${U.escapeHtml(p.name)}
               </span>
@@ -859,10 +860,11 @@
           ${q.options.map((opt, idx) => {
             const isRight = idx === correctIdx;
             const pickedBy = slotsForThisCard
-              .filter((s) => players[s] && players[s].lockedAnswer === idx && players[s].status !== "skipped")
+              .filter((s) => players[s] && players[s].status !== "skipped" && (players[s].lockedAnswer === idx || players[s].selectedIndex === idx))
               .map((s) => {
                 const p = players[s];
-                return p.name.split(" ")[0] + (p.answeredAfterTime ? " (pós-60s)" : "");
+                const isLocked = p.lockedAnswer === idx && p.status === "answered";
+                return p.name.split(" ")[0] + (isLocked ? " 🔒" : " 👆") + (p.answeredAfterTime ? " (pós-60s)" : "");
               });
             return `
               <div class="option-btn ${isRight ? "correct" : ""}" style="cursor:default;min-height:44px;padding:7px 10px;font-size:0.86rem;">
@@ -1103,7 +1105,7 @@
       <div class="phone-screen" style="${expanded ? "min-height:auto;font-size:0.84rem;" : ""}">
         <div class="flex items-center justify-between gap-1">
           <div class="flex items-center gap-1 fw-800" style="font-size:${expanded ? "0.86rem" : "0.68rem"};min-width:0;">
-            ${U.renderAvatarHtml(p, slot, expanded ? 34 : 24)}
+            ${U.renderAvatarHtml(p, slot, expanded ? 56 : 40)}
             <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
               <span class="online-dot ${online ? "on" : ""}"></span> ${U.escapeHtml(p.name)}
             </span>

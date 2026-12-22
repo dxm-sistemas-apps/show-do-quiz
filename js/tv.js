@@ -83,8 +83,9 @@
   }
 
   function getRemainingSec() {
-    if (!room || room.status !== "question_active" || !room.deadlineTs) return 0;
-    return Math.max(0, (room.deadlineTs - Date.now()) / 1000);
+    if (!room || room.status !== "question_active" || room.timerStarted === false || !room.deadlineTs) return 0;
+    const maxSec = Number(room.maxTimeSec) > 0 ? Number(room.maxTimeSec) : CFG.DEFAULT_MAX_TIME_SEC;
+    return Math.max(0, Math.min(maxSec, (room.deadlineTs - Date.now()) / 1000));
   }
 
   function reasonText(r) {
@@ -184,7 +185,7 @@
     el.innerHTML = `
       <div class="tv-player-top">
         <div class="flex items-center gap-2 tv-player-name">
-          ${U.renderAvatarHtml(p, slot, 44, "tv-avatar")}
+          ${U.renderAvatarHtml(p, slot, 64, "tv-avatar")}
           <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
             <span class="online-dot ${online ? "on" : ""}"></span>
             <span style="color:${slot === "p1" ? "#7dd3fc" : "#fde047"};">${slot.toUpperCase()}</span> — ${U.escapeHtml(p.name)}
