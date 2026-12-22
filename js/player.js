@@ -30,6 +30,10 @@
   document.getElementById("p-top-room").textContent = roomCode;
   document.getElementById("p-top-badge").textContent = slot.toUpperCase();
   document.getElementById("p-top-badge").style.borderColor = slot === "p1" ? "#38bdf8" : "#f59e0b";
+  const goStudyBtn = document.getElementById("btn-go-study");
+  if (goStudyBtn) {
+    goStudyBtn.href = `estudo.html?sala=${encodeURIComponent(roomCode)}&slot=${encodeURIComponent(slot)}`;
+  }
 
   const modeBanner = document.getElementById("mode-banner");
   if (sync.mode === "firebase") {
@@ -220,17 +224,20 @@
       : `${stats.skipsUsed} usado(s) de ${stats.skipsTotal}`;
 
     // Cartão Cartas
+    const cLeftOv = typeof me.cardsLeft === "number" ? me.cardsLeft : (me.cardsUsed ? 0 : 2);
     let cardCls = "";
-    let cardState = "DISPONÍVEL";
-    let cardDetail = "Elimina 1–3 ou X";
-    if (me.cardsUsed) {
-      cardCls = "used";
-      cardState = stats.cardVal ? `CARTA [${stats.cardVal}]` : "USADA";
-      cardDetail = stats.cardRound ? `Usada na R${stats.cardRound}` : "Já utilizada";
-    } else if (locked1M) {
+    let cardState = `${cLeftOv} REST.`;
+    let cardDetail = `Elimina 1–3 ou X`;
+    if (locked1M) {
       cardCls = "locked-1m";
       cardState = "BLOQUEADA";
       cardDetail = "Sem ajuda no 1M";
+    } else if (cLeftOv <= 0) {
+      cardCls = "used";
+      cardState = "0 REST.";
+      cardDetail = "Esgotada";
+    } else {
+      cardDetail = `${2 - cLeftOv} usada(s) de 2`;
     }
 
     // Cartão Ajuda Virtual

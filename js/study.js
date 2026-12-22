@@ -13,7 +13,22 @@
   const U = window.QuizUtils;
   const CFG = window.QUIZ_CONFIG;
 
-  const sync = window.createSyncEngine(CFG.DEFAULT_ROOM_CODE);
+  const paramSala = U.getQueryParam("sala");
+  const paramSlot = U.getQueryParam("slot");
+  const playerSlot = (paramSlot === "p1" || paramSlot === "p2") ? paramSlot : null;
+  const roomCodeForReturn = U.sanitizeRoomCode(paramSala || localStorage.getItem("quiz_last_room") || CFG.DEFAULT_ROOM_CODE);
+  const sync = window.createSyncEngine(roomCodeForReturn);
+
+  const returnBtn = document.getElementById("st-btn-retry").nextElementSibling;
+  if (returnBtn && returnBtn.tagName === "A") {
+    if (playerSlot) {
+      returnBtn.textContent = `🎮 IR PARA ${playerSlot.toUpperCase()}`;
+      returnBtn.href = `participante.html?sala=${encodeURIComponent(roomCodeForReturn)}&slot=${encodeURIComponent(playerSlot)}`;
+    } else {
+      returnBtn.textContent = "🏠 IR PARA O INÍCIO";
+      returnBtn.href = "index.html";
+    }
+  }
 
   let meta = null;
   let studyQuestions = [];
@@ -186,6 +201,41 @@
     }
 
     const msgBanner = document.getElementById("st-host-msg-banner");
+    let helpsBox = document.getElementById("st-helps-remaining-box");
+    if (!helpsBox) {
+      helpsBox = document.createElement("div");
+      helpsBox.id = "st-helps-remaining-box";
+      helpsBox.className = "helps-status-grid mb-2";
+      const stCard = document.getElementById("st-countdown-card");
+      if (stCard && stCard.parentNode) stCard.parentNode.insertBefore(helpsBox, stCard.nextSibling);
+    }
+    if (playerSlot) {
+      sync.subscribePlayer(playerSlot, (p) => {
+        if (!p) return;
+        const skipsLeft = Math.max(0, Number(p.skipsLeft) || 0);
+        const cardsLeft = typeof p.cardsLeft === "number" ? p.cardsLeft : (p.cardsUsed ? 0 : 2);
+        const virtLeft = p.virtualUsed ? 0 : 1;
+        helpsBox.innerHTML = `
+          <div class="help-status-card ${skipsLeft <= 0 ? "used" : ""}" style="${skipsLeft <= 0 ? "opacity:0.35;filter:grayscale(1);" : ""}">
+            <span class="hsc-icon">⏭️</span>
+            <span class="hsc-name">PULOS</span>
+            <span class="hsc-state">${skipsLeft} REST.</span>
+          </div>
+          <div class="help-status-card ${cardsLeft <= 0 ? "used" : ""}" style="${cardsLeft <= 0 ? "opacity:0.35;filter:grayscale(1);" : ""}">
+            <span class="hsc-icon">🃏</span>
+            <span class="hsc-name">CARTAS</span>
+            <span class="hsc-state">${cardsLeft} REST.</span>
+          </div>
+          <div class="help-status-card ${virtLeft <= 0 ? "used" : ""}" style="${virtLeft <= 0 ? "opacity:0.35;filter:grayscale(1);" : ""}">
+            <span class="hsc-icon">🔎</span>
+            <span class="hsc-name">VIRTUAL</span>
+            <span class="hsc-state">${virtLeft} REST.</span>
+          </div>
+        `;
+      });
+    } else {
+      helpsBox.classList.add("hidden");
+    }
     if (meta.message) {
       msgBanner.innerHTML = `<strong class="text-gold">📣 AVISO:</strong> ${U.escapeHtml(meta.message)}`;
       msgBanner.classList.remove("hidden");
