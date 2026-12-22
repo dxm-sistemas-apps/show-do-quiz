@@ -11,6 +11,7 @@
   const CFG = window.QUIZ_CONFIG;
   const Sound = window.QuizSound;
   Sound.setTvOnlyMode(true);
+  Sound.setSilentDevice(true);
 
   const roomCode = U.sanitizeRoomCode(U.getQueryParam("sala") || localStorage.getItem("quiz_last_room") || CFG.DEFAULT_ROOM_CODE);
   localStorage.setItem("quiz_last_room", roomCode);
@@ -105,9 +106,11 @@
   }
 
   const btnSound = document.getElementById("btn-sound");
-  const refreshSoundBtn = () => { btnSound.textContent = Sound.isMuted() ? "🔇" : "🔊"; };
-  refreshSoundBtn();
-  btnSound.addEventListener("click", () => { Sound.toggleMute(); refreshSoundBtn(); });
+  if (btnSound) {
+    const refreshSoundBtn = () => { btnSound.textContent = Sound.isMuted() ? "🔇" : "🔊"; };
+    refreshSoundBtn();
+    btnSound.addEventListener("click", () => { Sound.toggleMute(); refreshSoundBtn(); });
+  }
 
   // Desbloqueio de áudio no primeiro clique do apresentador
   document.addEventListener("pointerdown", () => { Sound.unlock(); }, { once: true });
@@ -777,6 +780,13 @@
       btnDraw.classList.add("hidden");
       btnValendo.classList.toggle("hidden", timerRunning);
       activeBtns.classList.toggle("hidden", !timerRunning);
+      const revTargets = room.targetSlots || [];
+      const revReady = revTargets.length > 0 && revTargets.every((s) => {
+        const p = players[s];
+        return !p || ["answered", "skipped", "stopped", "wrong", "winner"].includes(p.status);
+      });
+      const revBtnNow = document.getElementById("btn-reveal");
+      if (revBtnNow) revBtnNow.disabled = !revReady;
       btnCancel.classList.remove("hidden");
       renderHostQuestions(false);
       qBox.classList.remove("hidden");
@@ -905,10 +915,12 @@
       container.innerHTML = buildHostQuestionSlotHtml(getQuestionForSlot(s), [s], isRevealed);
     }
 
-    const allActed = !isRevealed && targets.every((s) => {
+    const allActed = !isRevealed && targets.length > 0 && targets.every((s) => {
       const p = players[s];
       return !p || ["answered", "skipped", "stopped", "wrong", "winner"].includes(p.status);
     });
+    const btnRevealEl = document.getElementById("btn-reveal");
+    if (btnRevealEl) btnRevealEl.disabled = !allActed;
     document.getElementById("host-all-answered-alert").classList.toggle("hidden", !allActed);
   }
 
@@ -942,10 +954,18 @@
         fillEl.style.width = "100%";
         fillEl.className = "timer-fill";
       } else if (isTimeUp) {
-        numEl.textContent = "0s";
-        numEl.className = "timer-num danger";
-        fillEl.style.width = "0%";
-        fillEl.className = "timer-fill danger";
+        const extraRem = Math.max(0, Math.ceil(((room.deadlineTs + 20000) - Date.now()) / 1000));
+        if (extraRem > 0) {
+          numEl.textContent = `+${extraRem}s`;
+          numEl.className = "timer-num danger";
+          fillEl.style.width = `${Math.max(0, Math.min(100, (extraRem / 20) * 100))}%`;
+          fillEl.className = "timer-fill danger";
+        } else {
+          numEl.textContent = "0s";
+          numEl.className = "timer-num danger";
+          fillEl.style.width = "0%";
+          fillEl.className = "timer-fill danger";
+        }
       } else {
         numEl.textContent = `${ceil}s`;
         numEl.className = "timer-num" + (ceil <= 10 ? " danger" : ceil <= 20 ? " warn" : "");

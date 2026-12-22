@@ -467,13 +467,25 @@
       valEl.className = "tv-timer-val";
       capEl.textContent = "REVELADA";
     } else if (rem <= 0) {
-      valEl.textContent = "0s!";
-      valEl.className = "tv-timer-val danger";
-      capEl.textContent = "RESPONDA";
-      if (timeUpAlertedRoundId !== room.roundId) {
-        timeUpAlertedRoundId = room.roundId;
-        Sound.play("timeup");
-        renderAll();
+      const extraEndTs = room.deadlineTs + 20000;
+      const extraRem = Math.max(0, Math.ceil((extraEndTs - Date.now()) / 1000));
+      const anyInActiveVirtual = (room.targetSlots || []).some((s) => {
+        const p = players[s];
+        return p && isPlayerActiveForGame(p) && p.virtualActive && !p.virtualDismissed && p.virtualTimerEndTs > Date.now();
+      });
+      if (extraRem > 0) {
+        valEl.textContent = `+${extraRem}s`;
+        valEl.className = "tv-timer-val danger";
+        capEl.textContent = "EXTRA 20s";
+      } else {
+        valEl.textContent = "0s!";
+        valEl.className = "tv-timer-val danger";
+        capEl.textContent = anyInActiveVirtual ? "VIRTUAL" : "TEMPO!";
+        if (!anyInActiveVirtual && timeUpAlertedRoundId !== room.roundId) {
+          timeUpAlertedRoundId = room.roundId;
+          Sound.play("timeup");
+          renderAll();
+        }
       }
     } else {
       valEl.textContent = `${ceil}s`;

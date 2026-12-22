@@ -9,6 +9,7 @@
   const CFG = window.QUIZ_CONFIG;
   const Sound = window.QuizSound;
   Sound.setTvOnlyMode(true);
+  Sound.setSilentDevice(true);
 
   const roomCode = U.sanitizeRoomCode(U.getQueryParam("sala") || localStorage.getItem("quiz_last_room") || CFG.DEFAULT_ROOM_CODE);
   const slot = U.getQueryParam("slot") === "p2" ? "p2" : "p1";
@@ -850,25 +851,47 @@
     const pct = Math.max(0, Math.min(100, (rem / maxSec) * 100));
 
     if (numEl && fillEl) {
+      const pLbl = document.getElementById("p-timer-label");
+      const inVirt = Boolean(me.virtualActive && !me.virtualDismissed && me.virtualTimerEndTs > 0 && room.status === "question_active");
       if (room.status === "revealed") {
         numEl.textContent = "FIM";
         numEl.className = "timer-num";
         fillEl.style.width = "0%";
+      } else if (inVirt) {
+        const totalV = getVirtualDurationSec();
+        const vRem = Math.max(0, (me.virtualTimerEndTs - Date.now()) / 1000);
+        const vPct = Math.max(0, Math.min(100, (vRem / totalV) * 100));
+        numEl.textContent = vRem > 0 ? U.formatMMSS(vRem) : "00:00";
+        numEl.className = "timer-num" + (vRem <= 15 ? " danger" : vRem <= 30 ? " warn" : "");
+        fillEl.style.width = `${vPct}%`;
+        fillEl.className = "timer-fill" + (vRem <= 15 ? " danger" : vRem <= 30 ? " warn" : "");
+        if (pLbl) pLbl.textContent = vRem > 0 ? "AJUDA VIRTUAL" : "FIM DA AJUDA!";
       } else if (room.status === "question_active" && (room.timerStarted === false || !room.deadlineTs)) {
         numEl.textContent = "LEITURA";
         numEl.className = "timer-num";
         fillEl.style.width = "100%";
         fillEl.className = "timer-fill";
       } else if (rem <= 0 && room.status === "question_active") {
-        numEl.textContent = "0s";
-        numEl.className = "timer-num danger";
-        fillEl.style.width = "0%";
-        fillEl.className = "timer-fill danger";
+        const extraRem = Math.max(0, Math.ceil(((room.deadlineTs + 20000) - Date.now()) / 1000));
+        if (extraRem > 0) {
+          numEl.textContent = `+${extraRem}s`;
+          numEl.className = "timer-num danger";
+          fillEl.style.width = `${Math.max(0, Math.min(100, (extraRem / 20) * 100))}%`;
+          fillEl.className = "timer-fill danger";
+          if (pLbl) pLbl.textContent = "TEMPO EXTRA (20s)";
+        } else {
+          numEl.textContent = "0s";
+          numEl.className = "timer-num danger";
+          fillEl.style.width = "0%";
+          fillEl.className = "timer-fill danger";
+          if (pLbl) pLbl.textContent = "TEMPO ESGOTADO!";
+        }
       } else {
         numEl.textContent = `${ceil}s`;
         numEl.className = "timer-num" + (ceil <= 10 ? " danger" : ceil <= 20 ? " warn" : "");
         fillEl.style.width = `${pct}%`;
         fillEl.className = "timer-fill" + (ceil <= 10 ? " danger" : ceil <= 20 ? " warn" : "");
+        if (pLbl) pLbl.textContent = "TEMPO P/ PENSAR";
       }
     }
 

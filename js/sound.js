@@ -14,6 +14,7 @@ window.QuizSound = (function () {
   let storageKey = "quiz_sound_muted";
   let muted = localStorage.getItem(storageKey) === "1";
   let tvOnlyMode = false;
+  let silentDevice = false;
   let alarmAudio = null;
   let alarmInterval = null;
   let alarmActive = false;
@@ -230,6 +231,10 @@ window.QuizSound = (function () {
     setTvOnlyMode(enabled) {
       tvOnlyMode = Boolean(enabled);
     },
+    setSilentDevice(enabled) {
+      silentDevice = Boolean(enabled);
+      if (silentDevice) this.stopVirtualAlarm();
+    },
     initMutedKey(key, defaultMuted = false) {
       storageKey = key || "quiz_sound_muted";
       const stored = localStorage.getItem(storageKey);
@@ -244,6 +249,7 @@ window.QuizSound = (function () {
       return muted;
     },
     unlock() {
+      if (silentDevice) return;
       ensureCtx();
       Object.keys(MP3_MAP).forEach((k) => {
         const a = getMp3Player(k);
@@ -261,7 +267,7 @@ window.QuizSound = (function () {
       } catch {}
     },
     play(kind, onEnded = null) {
-      if (muted) return;
+      if (muted || silentDevice) return;
       if (tvOnlyMode && MP3_MAP[kind]) {
         tryPlayMp3(kind, onEnded);
         return;
@@ -271,7 +277,7 @@ window.QuizSound = (function () {
       }
     },
     startVirtualAlarm() {
-      if (alarmActive || muted) return;
+      if (alarmActive || muted || silentDevice) return;
       alarmActive = true;
       try {
         const a = ensureAlarmAudio();
