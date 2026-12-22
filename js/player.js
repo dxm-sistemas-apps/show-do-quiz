@@ -171,9 +171,17 @@
     }
     if (room && room.status === "revealed" && prevStatus !== "revealed" && me) {
       Sound.stopVirtualAlarm();
+      const myRevNow = room.revealedBySlot && room.revealedBySlot[slot];
+      const pickedIdxNow = (typeof me.lockedAnswer === "number") ? me.lockedAnswer : me.selectedIndex;
+      const pickedCorrect = myRevNow && typeof myRevNow.correctIndex === "number" && pickedIdxNow === Number(myRevNow.correctIndex);
       if (me.status === "winner") Sound.play("winner");
-      else if (me.status === "correct") Sound.play("correct");
-      else if (me.status === "wrong") Sound.play("wrong");
+      else if (me.status === "correct" || pickedCorrect) Sound.play("correct");
+      else if (me.status === "wrong" || (typeof pickedIdxNow === "number" && myRevNow && pickedIdxNow !== Number(myRevNow.correctIndex))) Sound.play("wrong");
+      if (room.roundId) {
+        window.__revealBlinkRoundId = room.roundId;
+        window.__revealBlinkExpiresAt = Date.now() + 3000;
+        setTimeout(() => { render(); }, 3050);
+      }
     }
     render();
     ensureTimerLoop();
@@ -515,8 +523,15 @@
       const previewRight = (myQ && typeof myQ.correctIndex === "number") ? myQ.correctIndex : null;
       if (isElim) cls += " eliminated";
       else if (isRevealed) {
-        if (idx === myRev.correctIndex) cls += " correct";
-        else if (me.lockedAnswer === idx && idx !== myRev.correctIndex) cls += " wrong";
+        const blinkActive = window.__revealBlinkRoundId === room.roundId && Date.now() < (window.__revealBlinkExpiresAt || 0);
+        const pickedIdx = (typeof me.lockedAnswer === "number") ? me.lockedAnswer : me.selectedIndex;
+        if (idx === myRev.correctIndex) {
+          cls += " correct";
+          if (blinkActive && pickedIdx === idx) cls += " reveal-blink-correct";
+        } else if (pickedIdx === idx && idx !== myRev.correctIndex) {
+          cls += " wrong";
+          if (blinkActive) cls += " reveal-blink-wrong";
+        }
       } else if (isSel && previewRight !== null) {
         cls += (idx === previewRight) ? " correct" : " wrong";
       } else if (isSel) {
