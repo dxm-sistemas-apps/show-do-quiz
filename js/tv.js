@@ -20,6 +20,7 @@
 
   // TV começa MUDA por padrão para evitar eco quando o apresentador estiver na mesma sala
   Sound.initMutedKey("quiz_tv_sound_muted", true);
+  Sound.setTvOnlyMode(true);
 
   const sync = window.createSyncEngine(roomCode);
 
@@ -100,9 +101,13 @@
 
   // ---------------- LISTENERS ----------------
   sync.subscribeRoom((data) => {
+    const wasNull = !room;
     const prevStatus = room ? room.status : null;
     const prevRound = room ? room.roundId : null;
     room = data;
+    if (wasNull && room) {
+      Sound.play("opening");
+    }
     U.applyTheme((room && room.uiTheme) || U.getSavedTheme());
 
     document.getElementById("tv-conn-dot").classList.toggle("on", Boolean(room));

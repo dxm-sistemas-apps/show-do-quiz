@@ -8,6 +8,7 @@
   const U = window.QuizUtils;
   const CFG = window.QUIZ_CONFIG;
   const Sound = window.QuizSound;
+  Sound.setTvOnlyMode(true);
 
   const roomCode = U.sanitizeRoomCode(U.getQueryParam("sala") || localStorage.getItem("quiz_last_room") || CFG.DEFAULT_ROOM_CODE);
   const slot = U.getQueryParam("slot") === "p2" ? "p2" : "p1";

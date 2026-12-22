@@ -10,6 +10,7 @@
   const U = window.QuizUtils;
   const CFG = window.QUIZ_CONFIG;
   const Sound = window.QuizSound;
+  Sound.setTvOnlyMode(true);
 
   const roomCode = U.sanitizeRoomCode(U.getQueryParam("sala") || localStorage.getItem("quiz_last_room") || CFG.DEFAULT_ROOM_CODE);
   localStorage.setItem("quiz_last_room", roomCode);
