@@ -1,0 +1,8 @@
+Coloque seus arquivos MP3 nesta pasta com estes nomes exatos:
+- abertura.mp3  (abertura da sala na TV)
+- pergunta.mp3  (sorteio/envio da pergunta)
+- sera.mp3      (VALENDO!)
+- tempo.mp3     (tempo esgotado)
+- acertou.mp3   (resposta certa)
+- errou.mp3     (resposta errada)
+- parabens.mp3  (campeao / vitoria)
